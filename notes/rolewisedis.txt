@@ -1,0 +1,331 @@
+. Role-wise Module Distribution
+
+Module			Admin	Receptionist	Doctor	Patient
+Dashboard		✓	✓		✓	✓
+Registration		—	✓		—	✓
+Login / Logout		✓	✓		✓	✓
+Manage Profile		✓	✓		✓	✓
+Change Password		✓	✓		✓	✓
+Add / Update Doctor	✓	—		—	—
+Delete Doctor		✓	—		—	—
+Manage Clinics		✓	—		—	—	
+Set Clinic Timings	✓	—		—	—
+Manage Doctor Schedule	✓	—		—	—
+Manage Receptionist	✓	—		—	—
+View Patient Details	✓	✓		✓	—
+Patient Registration	—	✓		—	✓
+Search Patient		✓	✓		✓	—
+Book Appointment	—	✓		—	✓
+View All Appointments	✓	✓		—	—
+View Own Appointments	—	✓		✓	✓
+Cancel Appointment	—	✓		—	✓
+Generate Patient Token	—	✓		—	—
+View Own Token		—	—		—	✓
+View Patient Queue	—	✓		✓	—
+Call Next Patient	—	—		✓	—
+Update Token Status	—	✓		✓	—
+Collect AppointmentFees	—	✓		—	—
+View Payment History	✓	✓		—	✓
+View Reports		✓	—		—	—
+View Payment Reports	✓	—		—	—
+
+Legend: ✓ = Access | — = No Access
+-----------------------------------------------------
+
+frontend/
+│
+├── public/
+│   └── logo.png
+│
+├── src/
+│   │
+│   ├── assets/
+│   │   ├── images/
+│   │   └── styles/
+│   │       └── main.css
+│   │
+│   ├── components/
+│   │   ├── Header.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Sidebar.jsx
+│   │   ├── Navbar.jsx
+│   │   ├── Loader.jsx
+│   │   ├── Modal.jsx
+│   │   ├── ConfirmDialog.jsx
+│   │   ├── DataTable.jsx
+│   │   ├── SearchBar.jsx
+│   │   ├── Pagination.jsx
+│   │   ├── ProtectedRoute.jsx
+│   │   ├── RoleBasedRoute.jsx
+│   │   ├── Notification.jsx
+│   │   └── StatusBadge.jsx
+│   │
+│   ├── layouts/
+│   │   ├── AuthLayout.jsx
+│   │   ├── AdminLayout.jsx
+│   │   ├── ReceptionistLayout.jsx
+│   │   ├── DoctorLayout.jsx
+│   │   └── PatientLayout.jsx
+│   │
+│   ├── pages/
+│   │   │
+│   │   ├── auth/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Register.jsx
+│   │   │   ├── ForgotPassword.jsx
+│   │   │   ├── ResetPassword.jsx
+│   │   │   └── ChangePassword.jsx
+│   │   │
+│   │   ├── admin/
+│   │   │   ├── dashboard/
+│   │   │   │   └── Dashboard.jsx
+│   │   │   │
+│   │   │   ├── doctors/
+│   │   │   │   ├── DoctorList.jsx
+│   │   │   │   ├── AddDoctor.jsx
+│   │   │   │   ├── EditDoctor.jsx
+│   │   │   │   └── DoctorDetails.jsx
+│   │   │   │
+│   │   │   ├── clinics/
+│   │   │   │   ├── ClinicList.jsx
+│   │   │   │   ├── AddClinic.jsx
+│   │   │   │   ├── EditClinic.jsx
+│   │   │   │   └── ClinicDetails.jsx
+│   │   │   │
+│   │   │   ├── schedules/
+│   │   │   │   ├── ScheduleList.jsx
+│   │   │   │   ├── AddSchedule.jsx
+│   │   │   │   └── EditSchedule.jsx
+│   │   │   │
+│   │   │   ├── receptionists/
+│   │   │   │   ├── ReceptionistList.jsx
+│   │   │   │   ├── AddReceptionist.jsx
+│   │   │   │   └── EditReceptionist.jsx
+│   │   │   │
+│   │   │   ├── patients/
+│   │   │   │   ├── PatientList.jsx
+│   │   │   │   └── PatientDetails.jsx
+│   │   │   │
+│   │   │   ├── appointments/
+│   │   │   │   ├── AppointmentList.jsx
+│   │   │   │   └── AppointmentDetails.jsx
+│   │   │   │
+│   │   │   ├── tokens/
+│   │   │   │   └── TokenList.jsx
+│   │   │   │
+│   │   │   ├── payments/
+│   │   │   │   └── PaymentList.jsx
+│   │   │   │
+│   │   │   ├── reports/
+│   │   │   │   ├── DashboardReport.jsx
+│   │   │   │   ├── AppointmentReport.jsx
+│   │   │   │   ├── DoctorReport.jsx
+│   │   │   │   └── PaymentReport.jsx
+│   │   │   │
+│   │   │   └── profile/
+│   │   │       └── MyProfile.jsx
+│   │   │
+│   │   ├── receptionist/
+│   │   │   ├── dashboard/
+│   │   │   │   └── Dashboard.jsx
+│   │   │   │
+│   │   │   ├── patients/
+│   │   │   │   ├── PatientList.jsx
+│   │   │   │   ├── AddPatient.jsx
+│   │   │   │   ├── EditPatient.jsx
+│   │   │   │   └── PatientDetails.jsx
+│   │   │   │
+│   │   │   ├── appointments/
+│   │   │   │   ├── AppointmentList.jsx
+│   │   │   │   ├── BookAppointment.jsx
+│   │   │   │   ├── EditAppointment.jsx
+│   │   │   │   └── AppointmentDetails.jsx
+│   │   │   │
+│   │   │   ├── tokens/
+│   │   │   │   ├── GenerateToken.jsx
+│   │   │   │   ├── TokenList.jsx
+│   │   │   │   └── QueueManagement.jsx
+│   │   │   │
+│   │   │   ├── payments/
+│   │   │   │   ├── CollectPayment.jsx
+│   │   │   │   └── PaymentHistory.jsx
+│   │   │   │
+│   │   │   └── profile/
+│   │   │       └── MyProfile.jsx
+│   │   │
+│   │   ├── doctor/
+│   │   │   ├── dashboard/
+│   │   │   │   └── Dashboard.jsx
+│   │   │   │
+│   │   │   ├── profile/
+│   │   │   │   └── MyProfile.jsx
+│   │   │   │
+│   │   │   ├── schedule/
+│   │   │   │   └── MySchedule.jsx
+│   │   │   │
+│   │   │   ├── queue/
+│   │   │   │   ├── MyQueue.jsx
+│   │   │   │   ├── QueueDetails.jsx
+│   │   │   │   └── CallNextPatient.jsx
+│   │   │   │
+│   │   │   ├── patients/
+│   │   │   │   └── PatientDetails.jsx
+│   │   │   │
+│   │   │   ├── consultation/
+│   │   │   │   ├── StartConsultation.jsx
+│   │   │   │   └── CompleteConsultation.jsx
+│   │   │   │
+│   │   │   ├
+│   │   │   └── appointments/
+│   │   │       └── AppointmentHistory.jsx
+│   │   │
+│   │   └── patient/
+│   │       ├── dashboard/
+│   │       │   └── Dashboard.jsx
+│   │       │
+│   │       ├── profile/
+│   │       │   └── MyProfile.jsx
+│   │       │
+│   │       ├── doctors/
+│   │       │   ├── DoctorList.jsx
+│   │       │   └── DoctorDetails.jsx
+│   │       │
+│   │       ├── appointments/
+│   │       │   ├── BookAppointment.jsx
+│   │       │   ├── MyAppointments.jsx
+│   │       │   └── AppointmentDetails.jsx
+│   │       │
+│   │       ├── tokens/
+│   │       │   ├── MyToken.jsx
+│   │       │   └── QueueTracking.jsx
+│   │       │
+│   │       ├
+│   │       │
+│   │       └── payments/
+│   │           └── PaymentHistory.jsx
+│   │
+│   ├── services/
+│   │   ├── api.js
+│   │   ├── authService.js
+│   │   ├── doctorService.js
+│   │   ├── clinicService.js
+│   │   ├── patientService.js
+│   │   ├── appointmentService.js
+│   │   ├── tokenService.js
+│   │   ├── paymentService.js
+│   │ 
+│   │   └── reportService.js
+│   │
+│   ├── context/
+│   │   ├── AuthContext.jsx
+│   │   └── NotificationContext.jsx
+│   │
+│   ├── hooks/
+│   │   ├── useAuth.js
+│   │   └── useQueue.js
+│   │
+│   ├── utils/
+│   │   ├── validation.js
+│   │   ├── formatDate.js
+│   │   └── constants.js
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── index.html
+└── package.json
+--------------------------------------------------------------------------------------------
+
+backend/
+│
+├── config/
+│   ├── db.js
+│   └── cors.js
+│
+├── models/
+│   ├── User.js
+│   ├── Clinic.js
+│   ├── Doctor.js
+│   ├── DoctorSchedule.js
+│   ├── Patient.js
+│   ├── Appointment.js
+│   ├── Token.js
+│   ├── Payment.js
+│  │
+├── controllers/
+│   ├── authController.js
+│   ├── adminController.js
+│   ├── userController.js
+│   ├── doctorController.js
+│   ├── clinicController.js
+│   ├── doctorScheduleController.js
+│   ├── receptionistController.js
+│   ├── patientController.js
+│   ├── appointmentController.js
+│   ├── tokenController.js
+│   ├── paymentController.js
+│   └── reportController.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── adminRoutes.js
+│   ├── userRoutes.js
+│   ├── doctorRoutes.js
+│   ├── clinicRoutes.js
+│   ├── doctorScheduleRoutes.js
+│   ├── receptionistRoutes.js
+│   ├── patientRoutes.js
+│   ├── appointmentRoutes.js
+│   ├── tokenRoutes.js
+│   ├── paymentRoutes.js
+│   └── reportRoutes.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   ├── roleMiddleware.js
+│   ├── errorMiddleware.js
+│   ├── validationMiddleware.js
+│   └── notFoundMiddleware.js
+│
+├── seeder/
+│   ├── userSeeder.js
+│   ├── clinicSeeder.js
+│   ├── doctorSeeder.js
+│   ├── doctorScheduleSeeder.js
+│   ├── patientSeeder.js
+│   ├── appointmentSeeder.js
+│   ├── tokenSeeder.js
+│   ├── paymentSeeder.js
+│  
+│
+├── utils/
+│   ├── generateToken.js
+│   ├── generateJWT.js
+│   ├── generateReport.js
+│   ├── emailService.js
+│   └── dateHelper.js
+│
+├── validators/
+│   ├── authValidator.js
+│   ├── doctorValidator.js
+│   ├── clinicValidator.js
+│   ├── patientValidator.js
+│   ├── appointmentValidator.js
+│   └── paymentValidator.js
+│
+├── uploads/
+│   └── reports/
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── server.js
+
+
+
+-------------------------------------------------------
+ step by step node as backend for my project"clinic queue"
+
+http://localhost:5000

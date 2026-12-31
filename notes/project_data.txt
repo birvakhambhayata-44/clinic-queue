@@ -1,0 +1,462 @@
+=> CLINIC QUEUE MANAGEMENT SYSTEM:
+- clinic queue management system -role-wise module distribution(mern stack) 
+
+==>Your project will have 4 roles:
+
+1)admin: doctor add, delete, clinic timing set,see all reports
+2)Receptionist:patient register,book appointment,give token
+3)Doctor: see own queue,call the next patient,write a prescription
+4)Patient:take appointment,see and check own token and queue number
+
+i am a developing a  CLINIC QUEUE MANAGEMENT SYSTEM sem 6 bca project on mern stack 
+
+
+-----------------------------------------------
+1) USERS:				
+ id
+name
+email
+password
+mobile
+role
+isactive
+createdat
+
+2)CLINICS:
+id 
+clinic name
+address
+city
+mobile
+email
+opening time
+closing time
+
+3)DOCTORS:
+
+id
+user id
+clinic id
+name
+specialization
+qualification
+fees
+isavalible
+ 
+4)DOCTOR SHEDULE:
+id 
+doctor id
+day 
+start time
+end time
+maxpatients
+isavalible
+
+5)PATIENTS:
+id
+userid
+name
+mobile 
+age
+gender
+address
+bloodgroup
+
+6)APPOINTMENTS:
+id 
+patient id
+doctor id
+clinic id
+date
+reason
+status
+fees 
+crateat
+
+7)TOKENS:
+id
+appointmentid
+doctored
+date
+tokenNo
+status
+calledAt
+completedAt
+
+8)PAYMENTS:
+id
+appssointmentid
+patientid
+amount
+paymentmethod
+paymentstatus
+paidAt
+
+
+
+
+
+------------------------------------------------
+
+
+USERS:				
+ id
+name
+email
+password
+mobile
+role
+isactive
+createdat
+
+[
+  {
+    "_id": "678a10000000000000000001",
+    "name": "Admin",
+    "email": "admin@gmail.com",
+    "password": "$2b$10$exampleHashedPasswordAdmin",
+    "mobile": "9876543210",
+    "role": "admin",
+    "isactive": true,
+    "createdat": "2026-12-20T09:00:00Z"
+  },
+  {
+    "_id": "678a10000000000000000002",
+    "name": "Riya Patel",
+    "email": "reception@gmail.com",
+    "password": "$2b$10$exampleHashedPasswordReception",
+    "mobile": "9876543211",
+    "role": "receptionist",
+    "isactive": true,
+    "createdat": "2026-12-20T09:30:00Z"
+  },
+  {
+    "_id": "678a10000000000000000003",
+    "name": "Dr. Rahul Shah",
+    "email": "rahul@gmail.com",
+    "password": "$2b$10$exampleHashedPasswordDoctor",
+    "mobile": "9876543212",
+    "role": "doctor",
+    "isactive": true,
+    "createdat": "2026-12-20T10:00:00Z"
+  },
+  {
+    "_id": "678a10000000000000000004",
+    "name": "Amit Patel",
+    "email": "amit@gmail.com",
+    "password": "$2b$10$exampleHashedPasswordPatient",
+    "mobile": "9876543213",
+    "role": "patient",
+    "isactive": true,
+    "createdat": "2026-12-20T10:30:00Z"
+  }
+]----------------------------------------------
+
+CLINICS:
+id 
+clinic name
+address
+city
+mobile
+email
+opening time
+closing time
+
+
+[
+  {
+    "_id": "678a20000000000000000001",
+    "clinicname": "City Care Clinic",
+    "address": "Alkapuri Main Road",
+    "city": "Vadodara",
+    "mobile": "9898989898",
+    "email": "citycare@gmail.com",
+    "openingtime": "09:00 AM",
+    "closingtime": "08:00 PM"
+  },
+  {
+    "_id": "678a20000000000000000002",
+    "clinicname": "Health Plus Clinic",
+    "address": "Gotri Road",
+    "city": "Vadodara",
+    "mobile": "9898989899",
+    "email": "healthplus@gmail.com",
+    "openingtime": "10:00 AM",
+    "closingtime": "07:00 PM"
+  }
+]
+
+------------------------------------------------
+
+DOCTORS:
+
+id
+user id
+clinic id
+name
+specialization
+qualification
+fees
+isavalible
+
+[
+  {
+    "_id": "678a30000000000000000001",
+    "userid": "678a10000000000000000003",
+    "clinicid": "678a20000000000000000001",
+    "name": "Dr. Rahul Shah",
+    "specialization": "Cardiologist",
+    "qualification": "MBBS, MD",
+    "fees": 700,
+    "isavailable": true
+  },
+  {
+    "_id": "678a30000000000000000002",
+    "userid": "678a10000000000000000005",
+    "clinicid": "678a20000000000000000001",
+    "name": "Dr. Priya Mehta",
+    "specialization": "Dermatologist",
+    "qualification": "MBBS, MD Dermatology",
+    "fees": 500,
+    "isavailable": true
+  },
+  {
+    "_id": "678a30000000000000000003",
+    "userid": "678a10000000000000000006",
+    "clinicid": "678a20000000000000000002",
+    "name": "Dr. Karan Patel",
+    "specialization": "Dentist",
+    "qualification": "BDS, MDS",
+    "fees": 400,
+    "isavailable": true
+  }
+]
+----------------------------------------------------------
+
+DOCTOR SHEDULE:
+id 
+doctor id
+day 
+start time
+end time
+maxpatients
+isavalible
+
+[
+  {
+    "_id": "678a40000000000000000001",
+    "doctorid": "678a30000000000000000001",
+    "day": "Monday",
+    "starttime": "09:00 AM",
+    "endtime": "01:00 PM",
+    "maxpatients": 20,
+    "isavailable": true
+  },
+  {
+    "_id": "678a40000000000000000002",
+    "doctorid": "678a30000000000000000001",
+    "day": "Tuesday",
+    "starttime": "09:00 AM",
+    "endtime": "01:00 PM",
+    "maxpatients": 20,
+    "isavailable": true
+  },
+  {
+    "_id": "678a40000000000000000003",
+    "doctorid": "678a30000000000000000002",
+    "day": "Monday",
+    "starttime": "02:00 PM",
+    "endtime": "06:00 PM",
+    "maxpatients": 15,
+    "isavailable": true
+  },
+  {
+    "_id": "678a40000000000000000004",
+    "doctorid": "678a30000000000000000003",
+    "day": "Wednesday",
+    "starttime": "10:00 AM",
+    "endtime": "02:00 PM",
+    "maxpatients": 12,
+    "isavailable": true
+  }
+]
+-----------------------------------------------------------
+
+
+PATIENTS:
+id
+userid
+name
+mobile 
+age
+gender
+address
+bloodgroup
+
+[
+  {
+    "_id": "678a50000000000000000001",
+    "userid": "678a10000000000000000004",
+    "name": "Amit Patel",
+    "mobile": "9876543213",
+    "age": 25,
+    "gender": "Male",
+    "address": "Manjalpur, Vadodara",
+    "bloodgroup": "B+"
+  },
+  {
+    "_id": "678a50000000000000000002",
+    "userid": "678a10000000000000000007",
+    "name": "Neha Shah",
+    "mobile": "9876543214",
+    "age": 30,
+    "gender": "Female",
+    "address": "Akota, Vadodara",
+    "bloodgroup": "O+"
+  },
+  {
+    "_id": "678a50000000000000000003",
+    "userid": "678a10000000000000000008",
+    "name": "Raj Mehta",
+    "mobile": "9876543215",
+    "age": 45,
+    "gender": "Male",
+    "address": "Gotri, Vadodara",
+    "bloodgroup": "A+"
+  }
+]
+------------------------------------------------------------
+
+APPOINTMENTS:
+id 
+patient id
+doctor id
+clinic id
+date
+reason
+status
+fees 
+crateat
+
+[
+  {
+    "_id": "678a60000000000000000001",
+    "patientid": "678a50000000000000000001",
+    "doctorid": "678a30000000000000000001",
+    "clinicid": "678a20000000000000000001",
+    "date": "2026-12-28",
+    "reason": "Chest pain and regular checkup",
+    "status": "confirmed",
+    "fees": 700,
+    "createdat": "2026-12-27T10:00:00Z"
+  },
+  {
+    "_id": "678a60000000000000000002",
+    "patientid": "678a50000000000000000002",
+    "doctorid": "678a30000000000000000002",
+    "clinicid": "678a20000000000000000001",
+    "date": "2026-12-28",
+    "reason": "Skin allergy",
+    "status": "confirmed",
+    "fees": 500,
+    "createdat": "2026-12-27T11:00:00Z"
+  },
+  {
+    "_id": "678a60000000000000000003",
+    "patientid": "678a50000000000000000003",
+    "doctorid": "678a30000000000000000003",
+    "clinicid": "678a20000000000000000002",
+    "date": "2026-12-29",
+    "reason": "Tooth pain",
+    "status": "pending",
+    "fees": 400,
+    "createdat": "2026-12-28T08:00:00Z"
+  }
+]
+-------------------------------------------------
+
+
+TOKENS
+id
+appointmentid
+doctored
+date
+tokenNo
+status
+calledAt
+completedAt
+
+
+[
+  {
+    "_id": "678a70000000000000000001",
+    "appointmentid": "678a60000000000000000001",
+    "doctorid": "678a30000000000000000001",
+    "date": "2026-12-28",
+    "tokenNo": 1,
+    "status": "waiting",
+    "calledAt": null,
+    "completedAt": null
+  },
+  {
+    "_id": "678a70000000000000000002",
+    "appointmentid": "678a60000000000000000002",
+    "doctorid": "678a30000000000000000002",
+    "date": "2026-12-28",
+    "tokenNo": 1,
+    "status": "called",
+    "calledAt": "2026-12-28T09:30:00Z",
+    "completedAt": null
+  },
+  {
+    "_id": "678a70000000000000000003",
+    "appointmentid": "678a60000000000000000003",
+    "doctorid": "678a30000000000000000003",
+    "date": "2026-12-29",
+    "tokenNo": 1,
+    "status": "waiting",
+    "calledAt": null,
+    "completedAt": null
+  }
+]
+--------------------------------------------------------------
+
+PAYMENTS
+id
+appssointmentid
+patientid
+amount
+paymentmethod
+paymentstatus
+paidAt
+
+
+[
+  {
+    "_id": "678a80000000000000000001",
+    "appointmentid": "678a60000000000000000001",
+    "patientid": "678a50000000000000000001",
+    "amount": 700,
+    "paymentmethod": "UPI",
+    "paymentstatus": "paid",
+    "paidAt": "2026-12-28T09:00:00Z"
+  },
+  {
+    "_id": "678a80000000000000000002",
+    "appointmentid": "678a60000000000000000002",
+    "patientid": "678a50000000000000000002",
+    "amount": 500,
+    "paymentmethod": "Cash",
+    "paymentstatus": "paid",
+    "paidAt": "2026-12-28T09:15:00Z"
+  },
+  {
+    "_id": "678a80000000000000000003",
+    "appointmentid": "678a60000000000000000003",
+    "patientid": "678a50000000000000000003",
+    "amount": 400,
+    "paymentmethod": "UPI",
+    "paymentstatus": "pending",
+    "paidAt": null
+  }
+]
