@@ -4220,7 +4220,7 @@ td {
 }
 
 /* Receptionist navigation */
-.receptionist-sidebar {
+:is(.receptionist-sidebar, .patient-sidebar) {
   width: 250px;
   min-width: 250px;
   min-height: 100vh;
@@ -4231,7 +4231,7 @@ td {
   overflow-y: auto;
 }
 
-.receptionist-sidebar .sidebar-brand {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-brand {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -4240,7 +4240,7 @@ td {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.receptionist-sidebar .sidebar-brand-mark {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-brand-mark {
   display: grid;
   width: 40px;
   height: 40px;
@@ -4252,30 +4252,30 @@ td {
   font-weight: 700;
 }
 
-.receptionist-sidebar .sidebar-brand div {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-brand div {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.receptionist-sidebar .sidebar-brand strong {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-brand strong {
   color: #fff;
   font-size: 15px;
 }
 
-.receptionist-sidebar .sidebar-brand div span {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-brand div span {
   color: #9caecb;
   font-size: 10px;
   letter-spacing: 1.3px;
 }
 
-.receptionist-sidebar .sidebar-menu {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-menu {
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
-.receptionist-sidebar .sidebar-caption {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-caption {
   margin: 14px 10px 5px;
   color: #8392af;
   font-size: 10px;
@@ -4283,12 +4283,12 @@ td {
   letter-spacing: 1.4px;
 }
 
-.receptionist-sidebar .sidebar-caption-account {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-caption-account {
   margin-top: 22px;
 }
 
-.receptionist-sidebar .sidebar-link,
-.receptionist-sidebar .sidebar-heading {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-link,
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-heading {
   width: 100%;
   box-sizing: border-box;
   min-height: 42px;
@@ -4305,7 +4305,7 @@ td {
   transition: background 160ms ease, color 160ms ease;
 }
 
-.receptionist-sidebar .sidebar-icon {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-icon {
   display: grid;
   width: 20px;
   place-items: center;
@@ -4313,23 +4313,23 @@ td {
   font-size: 16px;
 }
 
-.receptionist-sidebar .sidebar-heading > span:nth-child(2) {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-heading > span:nth-child(2) {
   flex: 1;
 }
 
-.receptionist-sidebar .sidebar-link:hover,
-.receptionist-sidebar .sidebar-link.active,
-.receptionist-sidebar .sidebar-heading:hover,
-.receptionist-sidebar .sidebar-heading.active {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-link:hover,
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-link.active,
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-heading:hover,
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-heading.active {
   background: #1e2d4d;
   color: #fff;
 }
 
-.receptionist-sidebar .sidebar-link.active {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-link.active {
   box-shadow: inset 3px 0 #60a5fa;
 }
 
-.receptionist-sidebar .sidebar-submenu {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-submenu {
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -4338,21 +4338,21 @@ td {
   border-left: 1px solid rgba(203, 213, 225, 0.2);
 }
 
-.receptionist-sidebar .sidebar-sublink {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-sublink {
   margin: 0;
   padding: 8px 10px;
   color: #aebbd0;
   font-size: 12px;
 }
 
-.receptionist-sidebar .sidebar-sublink:hover,
-.receptionist-sidebar .sidebar-sublink.active {
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-sublink:hover,
+:is(.receptionist-sidebar, .patient-sidebar) .sidebar-sublink.active {
   background: #1e2d4d;
   color: #fff;
 }
 
 @media (max-width: 768px) {
-  .receptionist-sidebar {
+  :is(.receptionist-sidebar, .patient-sidebar) {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 1000;
@@ -4362,7 +4362,7 @@ td {
     transition: transform 180ms ease;
   }
 
-  .receptionist-sidebar.is-open {
+  :is(.receptionist-sidebar, .patient-sidebar).is-open {
     transform: translateX(0);
   }
 }

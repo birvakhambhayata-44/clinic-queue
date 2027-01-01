@@ -52,11 +52,29 @@ const receptionistMenuItems = [
   ] },
 ];
 
+const patientMenuItems = [
+  { name: "Dashboard", path: "/patient/dashboard", icon: "▦", end: true },
+  { name: "Doctors", path: "/patient/doctors", icon: "✚" },
+  { name: "Appointments", icon: "▤", children: [
+    { name: "My Appointments", path: "/patient/appointments" },
+    { name: "Book Appointment", path: "/patient/appointments/book" },
+  ] },
+  { name: "Queue", icon: "#", children: [
+    { name: "My Token", path: "/patient/tokens" },
+    { name: "Queue Tracking", path: "/patient/tokens/queue" },
+  ] },
+  { name: "Payments", path: "/patient/payments", icon: "$" },
+];
 const Sidebar = ({ role = "admin", isOpen = false, onClose = () => {} }) => {
   const { pathname } = useLocation();
   const isReceptionist = role === "receptionist";
+  const isPatient = role === "patient";
   const basePath = `/${role}`;
-  const menuItems = isReceptionist ? receptionistMenuItems : adminMenuItems;
+  const menuItems = isReceptionist
+    ? receptionistMenuItems
+    : isPatient
+      ? patientMenuItems
+      : adminMenuItems;
   const [openGroups, setOpenGroups] = useState(() =>
     Object.fromEntries(
       menuItems
@@ -71,12 +89,12 @@ const Sidebar = ({ role = "admin", isOpen = false, onClose = () => {} }) => {
   const closeAfterNavigate = () => onClose();
 
   return (
-    <aside className={`sidebar ${isReceptionist ? "receptionist-sidebar" : "admin-sidebar"}${isOpen ? " is-open" : ""}`}>
+    <aside className={`sidebar ${isReceptionist ? "receptionist-sidebar" : isPatient ? "patient-sidebar" : "admin-sidebar"}${isOpen ? " is-open" : ""}`}>
       <div className="sidebar-brand">
         <span className="sidebar-brand-mark" aria-hidden="true">C</span>
         <div>
           <strong>Clinic Queue</strong>
-          <span>{isReceptionist ? "RECEPTION DESK" : "ADMIN PANEL"}</span>
+          <span>{isReceptionist ? "RECEPTION DESK" : isPatient ? "PATIENT PORTAL" : "ADMIN PANEL"}</span>
         </div>
       </div>
 
