@@ -1,8 +1,7 @@
-
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+﻿import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
-function RoleBasedRoute({ allowedRoles = [] }) {
+function RoleBasedRoute({ allowedRoles = [], children }) {
   const { user, role, isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
@@ -10,21 +9,12 @@ function RoleBasedRoute({ allowedRoles = [] }) {
     return null;
   }
 
-  // Redirect unauthenticated users.
   if (!isAuthenticated) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{ from: location }}
-      />
-    );
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  // Get the user's role.
   const userRole = role || user?.role;
 
-  // Check whether the user's role is permitted.
   if (!allowedRoles.includes(userRole)) {
     const roleHomePages = {
       admin: "/admin/dashboard",
@@ -33,15 +23,10 @@ function RoleBasedRoute({ allowedRoles = [] }) {
       patient: "/patient/dashboard",
     };
 
-    return (
-      <Navigate
-        to={roleHomePages[userRole] || "/login"}
-        replace
-      />
-    );
+    return <Navigate to={roleHomePages[userRole] || "/login"} replace />;
   }
 
-  return <Outlet />;
+  return children || <Outlet />;
 }
 
 export default RoleBasedRoute;
