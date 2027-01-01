@@ -40,7 +40,7 @@ function Dashboard() {
     try {
       setLoading(true);
 
-      const response = await api.get("/reports/doctor-dashboard");
+      const response = await api.get("/doctors/dashboard");
       const data = response.data?.data || response.data;
 
       setStats({
@@ -172,22 +172,25 @@ function Dashboard() {
                   <tr key={token._id || token.id}>
                     <td>
                       <strong>
-                        {token.tokenNumber ||
+                        {token.tokenNo ||
+                          token.tokenNumber ||
                           token.number ||
                           "N/A"}
                       </strong>
                     </td>
 
                     <td>
-                      {token.patientId?.name ||
+                      {token.appointmentid?.patientid?.name ||
+                        token.patientId?.name ||
                         token.patientName ||
                         "N/A"}
                     </td>
 
                     <td>
-                      {token.time
-                        ? formatTime(token.time)
-                        : "N/A"}
+                      {(() => {
+                        const appointmentDate = token.appointmentid?.date || token.date || token.time;
+                        return appointmentDate ? formatTime(appointmentDate) : "N/A";
+                      })()}
                     </td>
 
                     <td>

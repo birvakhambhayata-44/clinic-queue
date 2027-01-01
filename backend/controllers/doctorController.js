@@ -1,6 +1,8 @@
 
 const Doctor = require("../models/Doctor");
 const User = require("../models/User");
+const Appointment = require("../models/Appointment");
+const Token = require("../models/Token");
 
 // Add Doctor
 const addDoctor = async (req, res) => {
@@ -170,6 +172,52 @@ const deleteDoctor = async (req, res) => {
   }
 };
 
+// Doctor Dashboard
+const getDoctorDashboard = async (req, res) => {
+  try {
+    const doctor = await Doctor.findOne({ userid: req.user._id });
+    if (!doctor) {
+      return res.status(404).json({ success: false, message: "Doctor profile not found." });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const dateRange = { $gte: today, $lt: tomorrow };
+
+    const [totalAppointments, todayAppointments, waitingPatients, completedConsultations, queue] = await Promise.all([
+      Appointment.countDocuments({ doctorid: doctor._id }),
+      Appointment.countDocuments({ doctorid: doctor._id, date: dateRange }),
+      Token.countDocuments({ doctorid: doctor._id, date: dateRange, status: "waiting" }),
+      Appointment.countDocuments({ doctorid: doctor._id, status: "completed" }),
+      Token.find({
+        doctorid: doctor._id,
+        date: dateRange,
+        status: { $in: ["waiting", "called"] }
+      })
+        .populate({
+          path: "appointmentid",
+          select: "date patientid",
+          populate: { path: "patientid", select: "name" }
+        })
+        .sort({ tokenNo: 1 })
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        totalAppointments,
+        todayAppointments,
+        waitingPatients,
+        completedConsultations,
+        queue
+      }
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
 // Get Logged-in Doctor Profile
 const getMyDoctorProfile = async (req, res) => {
   try {
@@ -202,5 +250,6 @@ module.exports = {
   getDoctorById,
   updateDoctor,
   deleteDoctor,
+  getDoctorDashboard,
   getMyDoctorProfile,
 };

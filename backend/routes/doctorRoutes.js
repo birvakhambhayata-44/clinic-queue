@@ -9,6 +9,7 @@ const {
   updateDoctor,
   deleteDoctor,
   getMyDoctorProfile,
+  getDoctorDashboard,
 } = require("../controllers/doctorController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -28,6 +29,14 @@ router.get(
   protect,
   authorizeRoles("admin", "receptionist", "doctor", "patient"),
   getAllDoctors
+);
+
+// Doctor Dashboard
+router.get(
+  "/dashboard",
+  protect,
+  authorizeRoles("doctor"),
+  getDoctorDashboard
 );
 
 // Get Logged-in Doctor Profile

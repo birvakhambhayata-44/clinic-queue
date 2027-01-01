@@ -1,12 +1,12 @@
-
-const mongoose = require("mongoose");
+﻿const mongoose = require("mongoose");
 const Doctor = require("../models/Doctor");
+const User = require("../models/User");
 require("dotenv").config();
 
 const doctors = [
   {
     _id: "678a30000000000000000001",
-    userid: "678a10000000000000000003",
+    email: "rahul@gmail.com",
     clinicid: "678a20000000000000000001",
     name: "Dr. Rahul Shah",
     specialization: "Cardiologist",
@@ -16,7 +16,7 @@ const doctors = [
   },
   {
     _id: "678a30000000000000000002",
-    userid: "678a10000000000000000005",
+    email: "priya@gmail.com",
     clinicid: "678a20000000000000000001",
     name: "Dr. Priya Mehta",
     specialization: "Dermatologist",
@@ -26,7 +26,7 @@ const doctors = [
   },
   {
     _id: "678a30000000000000000003",
-    userid: "678a10000000000000000006",
+    email: "karan@gmail.com",
     clinicid: "678a20000000000000000002",
     name: "Dr. Karan Patel",
     specialization: "Dentist",
@@ -39,27 +39,33 @@ const doctors = [
 const seedDoctors = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-
     console.log("MongoDB Connected");
 
-    for (const doctor of doctors) {
-      await Doctor.updateOne(
-        { _id: doctor._id },
-        { $setOnInsert: doctor },
-        { upsert: true }
+    for (const { _id, email, ...doctorData } of doctors) {
+      const user = await User.findOne({ email });
+      if (!user) {
+        console.warn(`Skipping doctor profile; no user account found for ${email}.`);
+        continue;
+      }
+
+      await Doctor.findOneAndUpdate(
+        { _id },
+        { $set: { ...doctorData, userid: user._id } },
+        {
+          upsert: true,
+          new: true,
+          runValidators: true,
+          setDefaultsOnInsert: true
+        }
       );
     }
 
-    console.log("Doctors Seeded Successfully!");
-
-    await mongoose.connection.close();
-    process.exit(0);
-
+    console.log("Doctor profiles linked to user accounts successfully.");
   } catch (error) {
     console.error("Doctor Seeder Error:", error);
-
-    await mongoose.connection.close();
-    process.exit(1);
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
   }
 };
 

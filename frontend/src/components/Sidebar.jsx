@@ -65,16 +65,28 @@ const patientMenuItems = [
   ] },
   { name: "Payments", path: "/patient/payments", icon: "$" },
 ];
+const doctorMenuItems = [
+  { name: "Dashboard", path: "/doctor/dashboard", icon: "D", end: true },
+  { name: "My Schedule", path: "/doctor/schedule", icon: "S" },
+  { name: "Queue", icon: "#", children: [
+    { name: "My Queue", path: "/doctor/queue" },
+    { name: "Call Next Patient", path: "/doctor/queue/call-next" },
+  ] },
+  { name: "Appointment History", path: "/doctor/appointments", icon: "A" },
+];
 const Sidebar = ({ role = "admin", isOpen = false, onClose = () => {} }) => {
   const { pathname } = useLocation();
   const isReceptionist = role === "receptionist";
   const isPatient = role === "patient";
+  const isDoctor = role === "doctor";
   const basePath = `/${role}`;
   const menuItems = isReceptionist
     ? receptionistMenuItems
     : isPatient
       ? patientMenuItems
-      : adminMenuItems;
+      : isDoctor
+        ? doctorMenuItems
+        : adminMenuItems;
   const [openGroups, setOpenGroups] = useState(() =>
     Object.fromEntries(
       menuItems
@@ -89,12 +101,12 @@ const Sidebar = ({ role = "admin", isOpen = false, onClose = () => {} }) => {
   const closeAfterNavigate = () => onClose();
 
   return (
-    <aside className={`sidebar ${isReceptionist ? "receptionist-sidebar" : isPatient ? "patient-sidebar" : "admin-sidebar"}${isOpen ? " is-open" : ""}`}>
+    <aside className={`sidebar ${isReceptionist ? "receptionist-sidebar" : isPatient ? "patient-sidebar" : isDoctor ? "doctor-sidebar" : "admin-sidebar"}${isOpen ? " is-open" : ""}`}>
       <div className="sidebar-brand">
         <span className="sidebar-brand-mark" aria-hidden="true">C</span>
         <div>
           <strong>Clinic Queue</strong>
-          <span>{isReceptionist ? "RECEPTION DESK" : isPatient ? "PATIENT PORTAL" : "ADMIN PANEL"}</span>
+          <span>{isReceptionist ? "RECEPTION DESK" : isPatient ? "PATIENT PORTAL" : isDoctor ? "DOCTOR WORKSPACE" : "ADMIN PANEL"}</span>
         </div>
       </div>
 
