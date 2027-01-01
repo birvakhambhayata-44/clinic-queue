@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 
 const {
+  addPatient,
   getAllPatients,
   getPatientById,
   searchPatient,
@@ -12,6 +13,9 @@ const {
 
 const { protect } = require("../middleware/authMiddleware");
 const { authorizeRoles } = require("../middleware/roleMiddleware");
+
+// Add Patient - Receptionist
+router.post("/", protect, authorizeRoles("receptionist"), addPatient);
 
 // Search Patient
 router.get(

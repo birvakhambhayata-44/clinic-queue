@@ -69,6 +69,16 @@ function AddPatient() {
       return;
     }
 
+    if (!formData.bloodGroup) {
+      setError("Please select a blood group.");
+      return;
+    }
+
+    if (!formData.address.trim()) {
+      setError("Please enter the patient address.");
+      return;
+    }
+
     if (!formData.gender) {
       setError("Please select gender.");
       return;
@@ -218,11 +228,12 @@ function AddPatient() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="bloodGroup">Blood Group</label>
+              <label htmlFor="bloodGroup">Blood Group *</label>
               <select
                 id="bloodGroup"
                 name="bloodGroup"
                 value={formData.bloodGroup}
+                required
                 onChange={handleChange}
               >
                 <option value="">Select Blood Group</option>
@@ -246,11 +257,12 @@ function AddPatient() {
             </div>
 
             <div className="form-group form-full-width">
-              <label htmlFor="address">Address</label>
+              <label htmlFor="address">Address *</label>
               <textarea
                 id="address"
                 name="address"
                 value={formData.address}
+                required
                 onChange={handleChange}
                 rows="3"
                 placeholder="Enter patient address"
@@ -269,7 +281,7 @@ function AddPatient() {
 
             <button
               type="submit"
-              className="btn-primary"
+              className="btn-primary register-patient-submit"
               disabled={loading}
             >
               <Save size={18} />

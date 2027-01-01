@@ -1,7 +1,73 @@
 
 const Patient = require("../models/Patient");
 const User = require("../models/User");
+const bcrypt = require("bcryptjs");
 
+
+// Add Patient - Receptionist
+const addPatient = async (req, res) => {
+  const { name, email, password, mobile, age, gender, bloodGroup, address } = req.body;
+
+  if (!name?.trim() || !email?.trim() || !password || !mobile || age === undefined || !gender || !bloodGroup || !address?.trim()) {
+    return res.status(400).json({
+      success: false,
+      message: "Please provide all required patient fields."
+    });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  const numericAge = Number(age);
+  if (!Number.isInteger(numericAge) || numericAge < 0 || numericAge > 120) {
+    return res.status(400).json({ success: false, message: "Age must be between 0 and 120." });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ success: false, message: "Password must contain at least 8 characters." });
+  }
+
+  let user;
+  try {
+    const existingUser = await User.findOne({ email: normalizedEmail });
+    if (existingUser) {
+      return res.status(409).json({ success: false, message: "Email already registered." });
+    }
+
+    const existingPatient = await Patient.findOne({ mobile });
+    if (existingPatient) {
+      return res.status(409).json({ success: false, message: "Mobile number already registered." });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    user = await User.create({
+      name: name.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+      mobile,
+      role: "patient",
+      isactive: true
+    });
+
+    const patient = await Patient.create({
+      userid: user._id,
+      name: name.trim(),
+      mobile,
+      age: numericAge,
+      gender,
+      bloodgroup: bloodGroup,
+      address: address.trim()
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Patient registered successfully.",
+      data: patient
+    });
+  } catch (error) {
+    if (user) {
+      await User.findByIdAndDelete(user._id).catch(() => {});
+    }
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
 // Get All Patients
 const getAllPatients = async (req, res) => {
   try {
@@ -169,6 +235,7 @@ const updatePatient = async (req, res) => {
 };
 
 module.exports = {
+  addPatient,
   getAllPatients,
   getPatientById,
   searchPatient,
