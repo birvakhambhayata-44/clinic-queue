@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
 
     email: {
@@ -14,49 +14,49 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
     },
 
     password: {
       type: String,
-      required: true
+      required: true,
+      select: false,
     },
 
+    resetpasswordtoken: {
+      type: String,
+      select: false,
+    },
 
-resetpasswordtoken: {
-    type: String,
-    select: false
-},
-
-resetpasswordexpire: {
-    type: Date,
-    select: false
-},
-
+    resetpasswordexpire: {
+      type: Date,
+      select: false,
+    },
 
     mobile: {
       type: String,
-      required: true
+      required: true,
+      trim: true,
     },
 
     role: {
       type: String,
       enum: ["admin", "receptionist", "doctor", "patient"],
-      required: true
+      required: true,
     },
 
     isactive: {
       type: Boolean,
-      default: true
+      default: true,
     },
 
     createdat: {
       type: Date,
-      default: Date.now
-    }
+      default: Date.now,
+    },
   },
   {
-    versionKey: false
+    versionKey: false,
   }
 );
 

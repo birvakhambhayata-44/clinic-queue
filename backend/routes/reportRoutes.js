@@ -2,7 +2,10 @@
 const express = require("express");
 const router = express.Router();
 
+const { protect } = require("../middleware/authMiddleware");
+
 const {
+  getDashboardReport,
   getAppointmentReport,
   getPatientReport,
   getPaymentReport,
@@ -11,28 +14,33 @@ const {
   downloadPaymentReport
 } = require("../controllers/reportController");
 
-const { protect } = require("../middleware/authMiddleware");
-const { authorizeRoles } = require("../middleware/roleMiddleware");
-
-// All report routes are Admin only
-router.use(protect, authorizeRoles("admin"));
+// Dashboard
+router.get("/dashboard", protect, getDashboardReport);
 
 // Appointment Report
-router.get("/appointments", getAppointmentReport);
+router.get("/appointments", protect, getAppointmentReport);
 
 // Patient Report
-router.get("/patients", getPatientReport);
+router.get("/patients", protect, getPatientReport);
 
 // Payment Report
-router.get("/payments", getPaymentReport);
+router.get("/payments", protect, getPaymentReport);
 
-// Doctor-wise Report
-router.get("/doctors", getDoctorReport);
+// Doctor Report
+router.get("/doctors", protect, getDoctorReport);
 
 // Download Appointment CSV
-router.get("/download/appointments", downloadAppointmentReport);
+router.get(
+  "/download/appointments",
+  protect,
+  downloadAppointmentReport
+);
 
 // Download Payment CSV
-router.get("/download/payments", downloadPaymentReport);
+router.get(
+  "/download/payments",
+  protect,
+  downloadPaymentReport
+);
 
 module.exports = router;

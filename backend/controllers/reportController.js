@@ -1,19 +1,32 @@
 
-const Appointment = require("../models/Appointment");
-const Patient = require("../models/Patient");
-const Payment = require("../models/Payment");
+const User = require("../models/User");
+const Clinic = require("../models/Clinic");
 const Doctor = require("../models/Doctor");
-const generateCSVReport = require("../utils/generateReport");
-const path = require("path");
+const Patient = require("../models/Patient");
+const Appointment = require("../models/Appointment");
+const Token = require("../models/Token");
+const Payment = require("../models/Payment");
 
-// Helper: Get Date Range
+const generateCSVReport = require("../utils/generateReport");
+
+// ======================================
+// HELPER: GET DATE RANGE
+// ======================================
 const getDateRange = (req) => {
   const { startDate, endDate } = req.query;
 
-  const start = startDate ? new Date(startDate) : new Date("2000-01-01");
-  const end = endDate ? new Date(endDate) : new Date();
+  const start = startDate
+    ? new Date(startDate)
+    : new Date("2000-01-01");
 
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+  const end = endDate
+    ? new Date(endDate)
+    : new Date();
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime())
+  ) {
     return null;
   }
 
@@ -26,7 +39,71 @@ const getDateRange = (req) => {
   return { start, end };
 };
 
-// Appointment Report
+// ======================================
+// DASHBOARD REPORT
+// ======================================
+const getDashboardReport = async (req, res) => {
+  try {
+    const [
+      totalUsers,
+      totalClinics,
+      totalDoctors,
+      totalPatients,
+      totalAppointments,
+      totalTokens,
+      totalPayments
+    ] = await Promise.all([
+      User.countDocuments(),
+      Clinic.countDocuments(),
+      Doctor.countDocuments(),
+      Patient.countDocuments(),
+      Appointment.countDocuments(),
+      Token.countDocuments(),
+      Payment.countDocuments()
+    ]);
+
+    const revenueResult = await Payment.aggregate([
+      {
+        $match: {
+          paymentstatus: "paid"
+        }
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: "$amount" }
+        }
+      }
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      message: "Dashboard report fetched successfully",
+      data: {
+        totalUsers,
+        totalClinics,
+        totalDoctors,
+        totalPatients,
+        totalAppointments,
+        totalTokens,
+        totalPayments,
+        totalRevenue: revenueResult[0]?.totalRevenue || 0
+      }
+    });
+
+  } catch (error) {
+    console.error("Dashboard Report Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// ======================================
+// APPOINTMENT REPORT
+// ======================================
 const getAppointmentReport = async (req, res) => {
   try {
     const range = getDateRange(req);
@@ -39,47 +116,56 @@ const getAppointmentReport = async (req, res) => {
     }
 
     const appointments = await Appointment.find({
-      date: { $gte: range.start, $lte: range.end }
+      date: {
+        $gte: range.start,
+        $lte: range.end
+      }
     })
       .populate("patientid", "name mobile")
       .populate("doctorid", "name specialization")
       .populate("clinicid", "clinicname")
       .sort({ date: 1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: appointments.length,
       data: appointments
     });
+
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
 
-// Patient Report
+// ======================================
+// PATIENT REPORT
+// ======================================
 const getPatientReport = async (req, res) => {
   try {
     const patients = await Patient.find()
       .populate("userid", "email")
       .sort({ createdAt: -1 });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: patients.length,
       data: patients
     });
+
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
 
-// Payment Report
+// ======================================
+// PAYMENT REPORT
+// ======================================
 const getPaymentReport = async (req, res) => {
   try {
     const range = getDateRange(req);
@@ -92,7 +178,10 @@ const getPaymentReport = async (req, res) => {
     }
 
     const payments = await Payment.find({
-      paidAt: { $gte: range.start, $lte: range.end }
+      paidAt: {
+        $gte: range.start,
+        $lte: range.end
+      }
     })
       .populate("patientid", "name mobile")
       .populate("appointmentid", "date status")
@@ -100,23 +189,29 @@ const getPaymentReport = async (req, res) => {
 
     const totalRevenue = payments
       .filter(payment => payment.paymentstatus === "paid")
-      .reduce((total, payment) => total + payment.amount, 0);
+      .reduce(
+        (total, payment) => total + Number(payment.amount || 0),
+        0
+      );
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: payments.length,
       totalRevenue,
       data: payments
     });
+
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
 
-// Doctor-wise Appointment Report
+// ======================================
+// DOCTOR REPORT
+// ======================================
 const getDoctorReport = async (req, res) => {
   try {
     const report = await Appointment.aggregate([
@@ -126,12 +221,20 @@ const getDoctorReport = async (req, res) => {
           totalAppointments: { $sum: 1 },
           completedAppointments: {
             $sum: {
-              $cond: [{ $eq: ["$status", "completed"] }, 1, 0]
+              $cond: [
+                { $eq: ["$status", "completed"] },
+                1,
+                0
+              ]
             }
           },
           cancelledAppointments: {
             $sum: {
-              $cond: [{ $eq: ["$status", "cancelled"] }, 1, 0]
+              $cond: [
+                { $eq: ["$status", "cancelled"] },
+                1,
+                0
+              ]
             }
           }
         }
@@ -144,7 +247,9 @@ const getDoctorReport = async (req, res) => {
           as: "doctor"
         }
       },
-      { $unwind: "$doctor" },
+      {
+        $unwind: "$doctor"
+      },
       {
         $project: {
           doctorName: "$doctor.name",
@@ -156,19 +261,22 @@ const getDoctorReport = async (req, res) => {
       }
     ]);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: report
     });
+
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
 
-// Download Appointment CSV
+// ======================================
+// DOWNLOAD APPOINTMENT CSV
+// ======================================
 const downloadAppointmentReport = async (req, res) => {
   try {
     const appointments = await Appointment.find()
@@ -178,33 +286,44 @@ const downloadAppointmentReport = async (req, res) => {
       .sort({ date: 1 });
 
     const rows = appointments.map(item => [
-      item.patientid?.name,
-      item.patientid?.mobile,
-      item.doctorid?.name,
-      item.clinicid?.clinicname,
-      item.date?.toISOString(),
-      item.status,
-      item.fees
+      item.patientid?.name || "",
+      item.patientid?.mobile || "",
+      item.doctorid?.name || "",
+      item.clinicid?.clinicname || "",
+      item.date?.toISOString() || "",
+      item.status || "",
+      item.fees || 0
     ]);
 
     const filePath = generateCSVReport(
       `appointments-${Date.now()}.csv`,
-      ["Patient", "Mobile", "Doctor", "Clinic", "Date", "Status", "Fees"],
+      [
+        "Patient",
+        "Mobile",
+        "Doctor",
+        "Clinic",
+        "Date",
+        "Status",
+        "Fees"
+      ],
       rows
     );
 
-    res.download(filePath, (error) => {
-      if (error) console.error("Report download error:", error.message);
-    });
+    return res.download(filePath);
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Appointment CSV Error:", error);
+
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
 
-// Download Payment CSV
+// ======================================
+// DOWNLOAD PAYMENT CSV
+// ======================================
 const downloadPaymentReport = async (req, res) => {
   try {
     const payments = await Payment.find()
@@ -213,33 +332,46 @@ const downloadPaymentReport = async (req, res) => {
       .sort({ paidAt: -1 });
 
     const rows = payments.map(item => [
-      item.patientid?.name,
-      item.patientid?.mobile,
-      item.appointmentid?.date?.toISOString(),
-      item.amount,
-      item.paymentmethod,
-      item.paymentstatus,
-      item.paidAt?.toISOString()
+      item.patientid?.name || "",
+      item.patientid?.mobile || "",
+      item.appointmentid?.date?.toISOString() || "",
+      item.amount || 0,
+      item.paymentmethod || "",
+      item.paymentstatus || "",
+      item.paidAt?.toISOString() || ""
     ]);
 
     const filePath = generateCSVReport(
       `payments-${Date.now()}.csv`,
-      ["Patient", "Mobile", "Appointment Date", "Amount", "Method", "Status", "Paid At"],
+      [
+        "Patient",
+        "Mobile",
+        "Appointment Date",
+        "Amount",
+        "Method",
+        "Status",
+        "Paid At"
+      ],
       rows
     );
 
-    res.download(filePath, (error) => {
-      if (error) console.error("Report download error:", error.message);
-    });
+    return res.download(filePath);
+
   } catch (error) {
-    res.status(500).json({
+    console.error("Payment CSV Error:", error);
+
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
 
+// ======================================
+// EXPORT ALL FUNCTIONS
+// ======================================
 module.exports = {
+  getDashboardReport,
   getAppointmentReport,
   getPatientReport,
   getPaymentReport,

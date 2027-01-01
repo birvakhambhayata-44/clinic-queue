@@ -11,9 +11,7 @@ const users = [
     email: "admin@gmail.com",
     password: "Admin@123",
     mobile: "9876543210",
-    role: "admin",
-    isactive: true,
-    createdat: new Date("2026-12-20T09:00:00Z")
+    role: "admin"
   },
   {
     _id: "678a10000000000000000002",
@@ -21,9 +19,7 @@ const users = [
     email: "reception@gmail.com",
     password: "Reception@123",
     mobile: "9876543211",
-    role: "receptionist",
-    isactive: true,
-    createdat: new Date("2026-12-20T09:30:00Z")
+    role: "receptionist"
   },
   {
     _id: "678a10000000000000000003",
@@ -31,9 +27,7 @@ const users = [
     email: "rahul@gmail.com",
     password: "Doctor@123",
     mobile: "9876543212",
-    role: "doctor",
-    isactive: true,
-    createdat: new Date("2026-12-20T10:00:00Z")
+    role: "doctor"
   },
   {
     _id: "678a10000000000000000004",
@@ -41,14 +35,16 @@ const users = [
     email: "amit@gmail.com",
     password: "Patient@123",
     mobile: "9876543213",
-    role: "patient",
-    isactive: true,
-    createdat: new Date("2026-12-20T10:30:00Z")
+    role: "patient"
   }
 ];
 
 const seedUsers = async () => {
   try {
+    if (!process.env.MONGO_URI) {
+      throw new Error("MONGO_URI is missing from .env");
+    }
+
     await mongoose.connect(process.env.MONGO_URI);
 
     console.log("MongoDB Connected");
@@ -56,28 +52,40 @@ const seedUsers = async () => {
     for (const user of users) {
       const hashedPassword = await bcrypt.hash(user.password, 10);
 
-      await User.updateOne(
+      await User.findOneAndUpdate(
         { email: user.email },
         {
+          $set: {
+            name: user.name,
+            password: hashedPassword,
+            mobile: user.mobile,
+            role: user.role,
+            isactive: true
+          },
           $setOnInsert: {
-            ...user,
-            password: hashedPassword
+            _id: user._id,
+            email: user.email,
+            createdat: new Date()
           }
         },
-        { upsert: true }
+        {
+          upsert: true,
+          new: true,
+          runValidators: true,
+          setDefaultsOnInsert: true
+        }
       );
+
+      console.log(`${user.role} account created/updated`);
     }
 
-    console.log("Users Seeded Successfully!");
-
-    await mongoose.connection.close();
-    process.exit(0);
+    console.log("All users seeded successfully!");
 
   } catch (error) {
-    console.error("Seeder Error:", error);
+    console.error("Seeder Error:", error.message);
 
-    await mongoose.connection.close();
-    process.exit(1);
+  } finally {
+    await mongoose.disconnect();
   }
 };
 

@@ -1,31 +1,32 @@
 {
     "name": "clinic-queue-backend",
-  "version": "1.0.0",
-  "description": "Clinic Queue Management System Backend",
-  "main": "server.js",
-  "type": "commonjs",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
-    "seed:users": "node seeders/userSeeder.js",
-    "seed:clinic": "node seeders/clinicSeeder.js",
-    "seed:doctor": "node seeders/doctorSeeder.js",
-    "seed:doctorSchedule": "node seeders/doctorScheduleSeeder.js",
-    "seed:patient": "node seeders/patientSeeder.js",
-    "seed:appointment": "node seeders/appointmentSeeder.js",
-    "seed:Token": "node seeders/tokenSeeder.js",
-    "seed:payments": "node seeders/paymentSeeder.js"
-  },
-  "keywords": [],
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.10",
-    "express": "^5.3.0",
-    "mongoose": "^9.13.7",
-    "nodemailer": "^11.4.1"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.14"
-  }
+    "version": "1.0.0",
+    "description": "Clinic Queue Management System Backend",
+    "main": "server.js",
+    "type": "commonjs",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "nodemon server.js",
+        "seed:users": "node seeders/userSeeder.js",
+        "seed:clinic": "node seeders/clinicSeeder.js",
+        "seed:doctor": "node seeders/doctorSeeder.js",
+        "seed:doctorSchedule": "node seeders/doctorScheduleSeeder.js",
+        "seed:patient": "node seeders/patientSeeder.js",
+        "seed:appointment": "node seeders/appointmentSeeder.js",
+        "seed:Token": "node seeders/tokenSeeder.js",
+        "seed:payments": "node seeders/paymentSeeder.js"
+    },
+    "keywords": [],
+    "dependencies": {
+        "bcryptjs": "^3.0.3",
+        "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
+        "express": "^5.3.0",
+        "jsonwebtoken": "^9.0.3",
+        "mongoose": "^9.13.7",
+        "nodemailer": "^11.4.1"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.14"
+    }
 }

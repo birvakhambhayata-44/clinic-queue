@@ -8,31 +8,20 @@ const generateJWT = require("../utils/generateJWT");
 const generateToken = require("../utils/generateToken");
 const sendEmail = require("../utils/emailService");
 
-// ==========================================
-// REGISTER USER (PATIENT)
-// ==========================================
+// ======================================
+// REGISTER PATIENT
+// ======================================
 const registerUser = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      password,
-      mobile,
-      age,
-      gender,
-      address,
-      bloodgroup
-    } = req.body;
+    const { name, email, password, mobile } = req.body;
 
-    // Check required fields
     if (!name || !email || !password || !mobile) {
       return res.status(400).json({
         success: false,
-        message: "Please provide name, email, password and mobile."
+        message: "Please provide all required fields."
       });
     }
 
-    // Validate password length
     if (password.length < 6) {
       return res.status(400).json({
         success: false,
@@ -40,56 +29,44 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Check existing email
+    const normalizedEmail = email.trim().toLowerCase();
+
     const existingUser = await User.findOne({
-      email: email.toLowerCase()
+      email: normalizedEmail
     });
 
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: "Email is already registered."
+        message: "Email already registered."
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: name.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
       mobile,
       role: "patient",
       isactive: true
     });
 
-    // Create patient profile
-    try {
-      await Patient.create({
-        userid: user._id,
-        name,
-        mobile,
-        age,
-        gender,
-        address,
-        bloodgroup
-      });
-    } catch (profileError) {
-      // Remove user if patient profile creation fails
-      await User.findByIdAndDelete(user._id);
-      throw profileError;
-    }
+    await Patient.create({
+      userid: user._id,
+      name: user.name,
+      email: user.email,
+      mobile: user.mobile
+    });
 
-    // Generate JWT
     const token = generateJWT(user._id, user.role);
 
-    res.status(201).json({
+    return res.status(201).json({
       success: true,
-      message: "Patient registered successfully.",
+      message: "Registration successful.",
       token,
-      data: {
+      user: {
         id: user._id,
         name: user.name,
         email: user.email,
@@ -99,16 +76,19 @@ const registerUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
+    console.error("Register Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: "Registration failed.",
+      error: error.message
     });
   }
 };
 
-// ==========================================
+// ======================================
 // LOGIN USER
-// ==========================================
+// ======================================
 const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -120,44 +100,43 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Find user and include password
     const user = await User.findOne({
-      email: email.toLowerCase()
+      email: email.trim().toLowerCase()
     }).select("+password");
 
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password."
+        message: "User not found. Please check your email."
       });
     }
 
-    // Check account status
-    if (!user.isactive) {
+    if (user.isactive !== true) {
       return res.status(403).json({
         success: false,
-        message: "Your account is inactive. Contact admin."
+        message: "Your account is inactive."
       });
     }
 
-    // Compare password
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password."
+        message: "Incorrect password."
       });
     }
 
-    // Generate JWT
     const token = generateJWT(user._id, user.role);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Login successful.",
       token,
-      data: {
+      user: {
         id: user._id,
         name: user.name,
         email: user.email,
@@ -167,37 +146,39 @@ const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({
+    console.error("Login Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: "Server error during login."
     });
   }
 };
 
-// ==========================================
+// ======================================
 // LOGOUT USER
-// ==========================================
+// ======================================
 const logoutUser = async (req, res) => {
   try {
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: "Logout successful. Please remove the token from the client."
+      message: "Logout successful."
     });
-
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: "Logout failed."
     });
   }
 };
 
-// ==========================================
+// ======================================
 // GET LOGGED-IN USER PROFILE
-// ==========================================
+// ======================================
 const getMyProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select("-password");
+    const user = await User.findById(req.user._id)
+      .select("-password");
 
     if (!user) {
       return res.status(404).json({
@@ -206,34 +187,39 @@ const getMyProfile = async (req, res) => {
       });
     }
 
-    let profile = null;
+    let patient = null;
 
-    // Get patient profile if role is patient
     if (user.role === "patient") {
-      profile = await Patient.findOne({
+      patient = await Patient.findOne({
         userid: user._id
       });
     }
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      data: {
-        user,
-        profile
-      }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        mobile: user.mobile,
+        role: user.role
+      },
+      patient
     });
 
   } catch (error) {
-    res.status(500).json({
+    console.error("Profile Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: "Unable to get profile."
     });
   }
 };
 
-// ==========================================
+// ======================================
 // FORGOT PASSWORD
-// ==========================================
+// ======================================
 const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
@@ -241,125 +227,87 @@ const forgotPassword = async (req, res) => {
     if (!email) {
       return res.status(400).json({
         success: false,
-        message: "Please enter your email address."
+        message: "Please enter your email."
       });
     }
 
     const user = await User.findOne({
-      email: email.toLowerCase()
+      email: email.trim().toLowerCase()
     });
 
-    // Use the same response whether the account exists or not
-    const successMessage =
-      "If an account exists with this email, a password reset link will be sent.";
-
     if (!user) {
-      return res.status(200).json({
-        success: true,
-        message: successMessage
+      return res.status(404).json({
+        success: false,
+        message: "User not found."
       });
     }
 
-    // Generate reset token
-    const resetToken = generateToken();
+    const resetToken = crypto.randomBytes(32).toString("hex");
 
-    // Hash token before storing it
-    user.resetpasswordtoken = crypto
+    const hashedToken = crypto
       .createHash("sha256")
       .update(resetToken)
       .digest("hex");
 
-    // Token expires after 15 minutes
+    user.resetpasswordtoken = hashedToken;
+
     user.resetpasswordexpire = Date.now() + 15 * 60 * 1000;
 
     await user.save();
 
-    // Reset URL
-    const frontendURL =
-      process.env.CLIENT_URL || "http://localhost:5173";
-
     const resetURL =
-      `${frontendURL}/reset-password/${resetToken}`;
+      `${process.env.FRONTEND_URL}/reset-password/${resetToken}`;
 
-    try {
-      await sendEmail({
-        email: user.email,
-        subject: "Clinic Queue - Password Reset",
-        message: `Hello ${user.name},
+    const message = `
+      You requested a password reset.
 
-You requested a password reset.
+      Click this link to reset your password:
+      ${resetURL}
 
-Click the following link to reset your password:
-${resetURL}
+      This link expires in 15 minutes.
+    `;
 
-This link expires in 15 minutes.
+    await sendEmail({
+      email: user.email,
+      subject: "Password Reset Request",
+      message
+    });
 
-If you did not request this, please ignore this email.`,
-        html: `
-          <h2>Password Reset</h2>
-          <p>Hello ${user.name},</p>
-          <p>You requested a password reset.</p>
-          <a href="${resetURL}">Reset Password</a>
-          <p>This link expires in 15 minutes.</p>
-          <p>If you did not request this, please ignore this email.</p>
-        `
-      });
-    } catch (emailError) {
-      // Remove reset token if email could not be sent
-      user.resetpasswordtoken = undefined;
-      user.resetpasswordexpire = undefined;
-      await user.save();
-
-      console.error("Password reset email failed:", emailError.message);
-
-      return res.status(500).json({
-        success: false,
-        message: "Unable to send password reset email. Please try again later."
-      });
-    }
-
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: successMessage
+      message: "Password reset email sent."
     });
 
   } catch (error) {
-    res.status(500).json({
+    console.error("Forgot Password Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: "Unable to send password reset email."
     });
   }
 };
 
-// ==========================================
+// ======================================
 // RESET PASSWORD
-// ==========================================
+// ======================================
 const resetPassword = async (req, res) => {
   try {
     const { token } = req.params;
     const { password } = req.body;
 
-    if (!token || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Reset token and new password are required."
-      });
-    }
-
-    if (password.length < 6) {
+    if (!password || password.length < 6) {
       return res.status(400).json({
         success: false,
         message: "Password must be at least 6 characters."
       });
     }
 
-    // Hash received token
     const hashedToken = crypto
       .createHash("sha256")
       .update(token)
       .digest("hex");
 
-    // Find user with valid, unexpired reset token
     const user = await User.findOne({
       resetpasswordtoken: hashedToken,
       resetpasswordexpire: { $gt: Date.now() }
@@ -368,35 +316,35 @@ const resetPassword = async (req, res) => {
     if (!user) {
       return res.status(400).json({
         success: false,
-        message: "Invalid or expired password reset token."
+        message: "Invalid or expired reset token."
       });
     }
 
-    // Hash new password
     user.password = await bcrypt.hash(password, 10);
 
-    // Clear reset token
     user.resetpasswordtoken = undefined;
     user.resetpasswordexpire = undefined;
 
     await user.save();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
-      message: "Password reset successfully. Please login again."
+      message: "Password reset successful."
     });
 
   } catch (error) {
-    res.status(500).json({
+    console.error("Reset Password Error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message
+      message: "Password reset failed."
     });
   }
 };
 
-// ==========================================
-// EXPORT ALL FUNCTIONS
-// ==========================================
+// ======================================
+// EXPORT FUNCTIONS
+// ======================================
 module.exports = {
   registerUser,
   loginUser,

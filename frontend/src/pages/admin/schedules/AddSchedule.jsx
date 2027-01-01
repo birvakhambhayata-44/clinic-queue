@@ -1,0 +1,296 @@
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { CalendarDays, Save, ArrowLeft } from "lucide-react";
+
+import api from "../../../services/api";
+import { getAllDoctors } from "../../../services/doctorService";
+import { DAYS_OF_WEEK } from "../../../utils/constants";
+import Loader from "../../../components/Loader";
+
+function AddSchedule() {
+  const navigate = useNavigate();
+
+  const [doctors, setDoctors] = useState([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+
+  const [formData, setFormData] = useState({
+    doctorId: "",
+    day: "",
+    startTime: "",
+    endTime: "",
+    maxPatients: "",
+    isAvailable: true,
+  });
+
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const response = await getAllDoctors();
+        const data = response.data?.data || response.data || [];
+
+        setDoctors(
+          Array.isArray(data) ? data : data.doctors || []
+        );
+      } catch (err) {
+        setError(err?.message || "Unable to load doctors.");
+      } finally {
+        setLoadingDoctors(false);
+      }
+    };
+
+    fetchDoctors();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    if (!formData.doctorId) {
+      newErrors.doctorId = "Please select a doctor.";
+    }
+
+    if (!formData.day) {
+      newErrors.day = "Please select a working day.";
+    }
+
+    if (!formData.startTime) {
+      newErrors.startTime = "Start time is required.";
+    }
+
+    if (!formData.endTime) {
+      newErrors.endTime = "End time is required.";
+    }
+
+    if (
+      formData.startTime &&
+      formData.endTime &&
+      formData.startTime >= formData.endTime
+    ) {
+      newErrors.endTime = "End time must be after start time.";
+    }
+
+    if (
+      !formData.maxPatients ||
+      Number(formData.maxPatients) < 1 ||
+      !Number.isInteger(Number(formData.maxPatients))
+    ) {
+      newErrors.maxPatients = "Enter a valid maximum patient count.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!validateForm()) return;
+
+    try {
+      setSaving(true);
+
+      await api.post("/schedules", {
+        ...formData,
+        maxPatients: Number(formData.maxPatients),
+      });
+
+      navigate("/admin/schedules");
+    } catch (err) {
+      setError(err?.message || "Unable to create doctor schedule.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loadingDoctors) {
+    return <Loader message="Loading doctors..." />;
+  }
+
+  return (
+    <div className="page-container">
+
+      <div className="page-header">
+        <div>
+          <h1>Add Doctor Schedule</h1>
+          <p>Set the working hours and patient capacity for a doctor.</p>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => navigate("/admin/schedules")}
+        >
+          <ArrowLeft size={18} />
+          Back
+        </button>
+      </div>
+
+      {error && (
+        <div className="alert alert-danger">
+          {error}
+        </div>
+      )}
+
+      <form className="form-card" onSubmit={handleSubmit}>
+
+        <div className="form-section-title">
+          <CalendarDays size={20} />
+          <h3>Schedule Information</h3>
+        </div>
+
+        <div className="form-grid">
+
+          <div className="form-group">
+            <label>Select Doctor *</label>
+
+            <select
+              name="doctorId"
+              value={formData.doctorId}
+              onChange={handleChange}
+            >
+              <option value="">Select Doctor</option>
+
+              {doctors.map((doctor) => (
+                <option
+                  key={doctor._id || doctor.id}
+                  value={doctor._id || doctor.id}
+                >
+                  {doctor.name} - {doctor.specialization || "Doctor"}
+                </option>
+              ))}
+            </select>
+
+            {errors.doctorId && (
+              <small className="error-text">{errors.doctorId}</small>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>Working Day *</label>
+
+            <select
+              name="day"
+              value={formData.day}
+              onChange={handleChange}
+            >
+              <option value="">Select Day</option>
+
+              {DAYS_OF_WEEK.map((day) => (
+                <option key={day} value={day}>
+                  {day}
+                </option>
+              ))}
+            </select>
+
+            {errors.day && (
+              <small className="error-text">{errors.day}</small>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>Start Time *</label>
+
+            <input
+              type="time"
+              name="startTime"
+              value={formData.startTime}
+              onChange={handleChange}
+            />
+
+            {errors.startTime && (
+              <small className="error-text">{errors.startTime}</small>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>End Time *</label>
+
+            <input
+              type="time"
+              name="endTime"
+              value={formData.endTime}
+              onChange={handleChange}
+            />
+
+            {errors.endTime && (
+              <small className="error-text">{errors.endTime}</small>
+            )}
+          </div>
+
+          <div className="form-group">
+            <label>Maximum Patients *</label>
+
+            <input
+              type="number"
+              name="maxPatients"
+              value={formData.maxPatients}
+              onChange={handleChange}
+              min="1"
+              placeholder="Enter maximum patients"
+            />
+
+            {errors.maxPatients && (
+              <small className="error-text">{errors.maxPatients}</small>
+            )}
+          </div>
+
+        </div>
+
+        <div className="form-group">
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              name="isAvailable"
+              checked={formData.isAvailable}
+              onChange={handleChange}
+            />
+            Schedule Available
+          </label>
+        </div>
+
+        <div className="form-actions">
+
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigate("/admin/schedules")}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={saving}
+          >
+            <Save size={18} />
+            {saving ? "Saving..." : "Save Schedule"}
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  );
+}
+
+export default AddSchedule;
