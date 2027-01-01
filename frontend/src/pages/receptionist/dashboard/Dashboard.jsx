@@ -35,7 +35,7 @@ function Dashboard() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/reports/receptionist-dashboard");
+      const response = await api.get("/receptionists/dashboard");
 
       const data = response.data?.data || response.data || {};
 

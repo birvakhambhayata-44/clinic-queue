@@ -51,7 +51,7 @@ function Login() {
 
       const roleRoutes = {
         admin: "/admin",
-        receptionist: "/receptionist",
+        receptionist: "/receptionist/dashboard",
         doctor: "/doctor",
         patient: "/patient",
       };

@@ -1,48 +1,62 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
-const menuItems = [
+const adminMenuItems = [
   { name: "Dashboard", path: "/admin", icon: "▦", end: true },
-  {
-    name: "Doctors", icon: "✚", children: [
-      { name: "All Doctors", path: "/admin/doctors" },
-      { name: "Add Doctor", path: "/admin/doctors/add" },
-    ],
-  },
-  {
-    name: "Clinics", icon: "⌂", children: [
-      { name: "All Clinics", path: "/admin/clinics" },
-      { name: "Add Clinic", path: "/admin/clinics/add" },
-    ],
-  },
-  {
-    name: "Schedules", icon: "▣", children: [
-      { name: "All Schedules", path: "/admin/schedules" },
-      { name: "Add Schedule", path: "/admin/schedules/add" },
-    ],
-  },
-  {
-    name: "Receptionists", icon: "♙", children: [
-      { name: "All Receptionists", path: "/admin/receptionists" },
-      { name: "Add Receptionist", path: "/admin/receptionists/add" },
-    ],
-  },
+  { name: "Doctors", icon: "✚", children: [
+    { name: "All Doctors", path: "/admin/doctors" },
+    { name: "Add Doctor", path: "/admin/doctors/add" },
+  ] },
+  { name: "Clinics", icon: "⌂", children: [
+    { name: "All Clinics", path: "/admin/clinics" },
+    { name: "Add Clinic", path: "/admin/clinics/add" },
+  ] },
+  { name: "Schedules", icon: "▣", children: [
+    { name: "All Schedules", path: "/admin/schedules" },
+    { name: "Add Schedule", path: "/admin/schedules/add" },
+  ] },
+  { name: "Receptionists", icon: "♙", children: [
+    { name: "All Receptionists", path: "/admin/receptionists" },
+    { name: "Add Receptionist", path: "/admin/receptionists/add" },
+  ] },
   { name: "Patients", path: "/admin/patients", icon: "♧" },
   { name: "Appointments", path: "/admin/appointments", icon: "▤" },
   { name: "Queue Tokens", path: "/admin/tokens", icon: "#" },
   { name: "Payments", path: "/admin/payments", icon: "$" },
-  {
-    name: "Reports", icon: "▥", children: [
-      { name: "Overview", path: "/admin/reports" },
-      { name: "Appointments", path: "/admin/reports/appointments" },
-      { name: "Doctors", path: "/admin/reports/doctors" },
-      { name: "Payments", path: "/admin/reports/payments" },
-    ],
-  },
+  { name: "Reports", icon: "▥", children: [
+    { name: "Overview", path: "/admin/reports" },
+    { name: "Appointments", path: "/admin/reports/appointments" },
+    { name: "Doctors", path: "/admin/reports/doctors" },
+    { name: "Payments", path: "/admin/reports/payments" },
+  ] },
 ];
 
-const Sidebar = () => {
+const receptionistMenuItems = [
+  { name: "Dashboard", path: "/receptionist/dashboard", icon: "▦", end: true },
+  { name: "Patients", icon: "♧", children: [
+    { name: "Patient List", path: "/receptionist/patients" },
+    { name: "Register Patient", path: "/receptionist/patients/add" },
+  ] },
+  { name: "Appointments", icon: "▤", children: [
+    { name: "Appointment List", path: "/receptionist/appointments" },
+    { name: "Book Appointment", path: "/receptionist/appointments/book" },
+  ] },
+  { name: "Tokens", icon: "#", children: [
+    { name: "Token List", path: "/receptionist/tokens" },
+    { name: "Generate Token", path: "/receptionist/tokens/generate" },
+    { name: "Queue Management", path: "/receptionist/queue" },
+  ] },
+  { name: "Payments", icon: "$", children: [
+    { name: "Payment History", path: "/receptionist/payments" },
+    { name: "Collect Payment", path: "/receptionist/payments/collect" },
+  ] },
+];
+
+const Sidebar = ({ role = "admin", isOpen = false, onClose = () => {} }) => {
   const { pathname } = useLocation();
+  const isReceptionist = role === "receptionist";
+  const basePath = `/${role}`;
+  const menuItems = isReceptionist ? receptionistMenuItems : adminMenuItems;
   const [openGroups, setOpenGroups] = useState(() =>
     Object.fromEntries(
       menuItems
@@ -54,18 +68,19 @@ const Sidebar = () => {
   const toggleGroup = (name) => {
     setOpenGroups((current) => ({ ...current, [name]: !current[name] }));
   };
+  const closeAfterNavigate = () => onClose();
 
   return (
-    <aside className="sidebar admin-sidebar">
+    <aside className={`sidebar ${isReceptionist ? "receptionist-sidebar" : "admin-sidebar"}${isOpen ? " is-open" : ""}`}>
       <div className="sidebar-brand">
         <span className="sidebar-brand-mark" aria-hidden="true">C</span>
         <div>
           <strong>Clinic Queue</strong>
-          <span>ADMIN PANEL</span>
+          <span>{isReceptionist ? "RECEPTION DESK" : "ADMIN PANEL"}</span>
         </div>
       </div>
 
-      <nav className="sidebar-menu" aria-label="Admin navigation">
+      <nav className="sidebar-menu" aria-label={`${role} navigation`}>
         <p className="sidebar-caption">WORKSPACE</p>
         {menuItems.map((item) => {
           const expanded = Boolean(openGroups[item.name]);
@@ -79,6 +94,7 @@ const Sidebar = () => {
                 <NavLink
                   to={item.path}
                   end={item.end}
+                  onClick={closeAfterNavigate}
                   className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}
                 >
                   <span className="sidebar-icon" aria-hidden="true">{item.icon}</span>
@@ -103,6 +119,7 @@ const Sidebar = () => {
                           key={child.path}
                           to={child.path}
                           end
+                          onClick={closeAfterNavigate}
                           className={({ isActive }) => `sidebar-sublink${isActive ? " active" : ""}`}
                         >
                           {child.name}
@@ -118,14 +135,16 @@ const Sidebar = () => {
 
         <p className="sidebar-caption sidebar-caption-account">ACCOUNT</p>
         <NavLink
-          to="/admin/profile"
+          to={`${basePath}/profile`}
+          onClick={closeAfterNavigate}
           className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}
         >
           <span className="sidebar-icon" aria-hidden="true">◎</span>
           <span>My Profile</span>
         </NavLink>
         <NavLink
-          to="/admin/change-password"
+          to={`${basePath}/change-password`}
+          onClick={closeAfterNavigate}
           className={({ isActive }) => `sidebar-link${isActive ? " active" : ""}`}
         >
           <span className="sidebar-icon" aria-hidden="true">⌑</span>

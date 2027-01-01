@@ -218,28 +218,25 @@ const getReceptionistDashboard = async (req, res) => {
     const tomorrow = new Date(today);
     tomorrow.setDate(tomorrow.getDate() + 1);
 
+    const dateRange = { $gte: today, $lt: tomorrow };
     const [
       totalPatients,
       todayAppointments,
       waitingTokens,
+      completedAppointments,
+      pendingAppointments,
       todayPayments
     ] = await Promise.all([
       Patient.countDocuments(),
-
-      Appointment.countDocuments({
-        date: { $gte: today, $lt: tomorrow }
-      }),
-
-      Token.countDocuments({
-        date: { $gte: today, $lt: tomorrow },
-        status: "waiting"
-      }),
-
+      Appointment.countDocuments({ date: dateRange }),
+      Token.countDocuments({ date: dateRange, status: "waiting" }),
+      Appointment.countDocuments({ date: dateRange, status: "completed" }),
+      Appointment.countDocuments({ date: dateRange, status: "pending" }),
       Payment.aggregate([
         {
           $match: {
             paymentstatus: "paid",
-            paidAt: { $gte: today, $lt: tomorrow }
+            paidAt: dateRange
           }
         },
         {
@@ -251,23 +248,24 @@ const getReceptionistDashboard = async (req, res) => {
       ])
     ]);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: {
         totalPatients,
         todayAppointments,
         waitingTokens,
-        todayCollection: todayPayments[0]?.total || 0
+        completedAppointments,
+        pendingAppointments,
+        todayRevenue: todayPayments[0]?.total || 0
       }
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       success: false,
       message: error.message
     });
   }
 };
-
 module.exports = {
   addReceptionist,
   getAllReceptionists,

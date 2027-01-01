@@ -204,15 +204,9 @@ function App() {
           </Route>
 
           {/* Receptionist Routes */}
-          <Route
-            path="/receptionist"
-            element={
-              <RoleBasedRoute allowedRoles={["receptionist"]}>
-                <ReceptionistLayout />
-              </RoleBasedRoute>
-            }
-          >
-            <Route index element={<ReceptionistDashboard />} />
+          <Route element={<RoleBasedRoute allowedRoles={["receptionist"]} />}>
+            <Route path="/receptionist" element={<ReceptionistLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
 
             <Route
               path="dashboard"
@@ -265,6 +259,7 @@ function App() {
               path="change-password"
               element={<ChangePassword />}
             />
+                      </Route>
           </Route>
 
           {/* Doctor Routes */}
