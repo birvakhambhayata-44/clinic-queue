@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Save, ArrowLeft, CalendarDays } from "lucide-react";
 
 import { getAllPatients } from "../../../services/patientService";
@@ -12,13 +12,14 @@ import { getTodayDate } from "../../../utils/formatDate";
 
 function BookAppointment() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { showNotification } = useNotification();
 
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
 
   const [formData, setFormData] = useState({
-    patientId: "",
+    patientId: searchParams.get("patientId") || "",
     doctorId: "",
     date: getTodayDate(),
     time: "",
@@ -192,8 +193,8 @@ function BookAppointment() {
                 {doctors
                   .filter(
                     (doctor) =>
+                      doctor.isavailable ??
                       doctor.isAvailable ??
-                      doctor.isavalible ??
                       true
                   )
                   .map((doctor) => (
@@ -255,6 +256,7 @@ function BookAppointment() {
                 onChange={handleChange}
                 rows="4"
                 placeholder="Enter reason for appointment"
+                required
               />
             </div>
           </div>

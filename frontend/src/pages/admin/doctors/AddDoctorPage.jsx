@@ -1,10 +1,8 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 import { addDoctor } from "../../../services/doctorService";
-import { getAllClinics } from "../../../services/clinicService";
-import Loader from "../../../components/Loader";
 
 function AddDoctor() {
   const navigate = useNavigate();
@@ -13,34 +11,15 @@ function AddDoctor() {
     name: "",
     email: "",
     mobile: "",
-    clinicId: "",
+    password: "",
     specialization: "",
     qualification: "",
     fees: "",
     isAvailable: true,
   });
 
-  const [clinics, setClinics] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [clinicLoading, setClinicLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchClinics = async () => {
-      try {
-        const response = await getAllClinics();
-        const data = response.data?.data || response.data || [];
-
-        setClinics(Array.isArray(data) ? data : data.clinics || []);
-      } catch (err) {
-        setError(err?.message || "Unable to load clinics.");
-      } finally {
-        setClinicLoading(false);
-      }
-    };
-
-    fetchClinics();
-  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -55,16 +34,20 @@ function AddDoctor() {
     e.preventDefault();
     setError("");
 
-    if (
-      !formData.name ||
-      !formData.email ||
-      !formData.mobile ||
-      !formData.clinicId ||
-      !formData.specialization ||
-      !formData.qualification ||
-      formData.fees === ""
-    ) {
-      setError("Please fill in all required fields.");
+    const missingFields = [
+      ["Doctor name", formData.name],
+      ["Email address", formData.email],
+      ["Mobile number", formData.mobile],
+      ["Temporary password", formData.password],
+      ["Specialization", formData.specialization],
+      ["Qualification", formData.qualification],
+      ["Consultation fees", formData.fees],
+    ]
+      .filter(([, value]) => value === "" || !String(value).trim())
+      .map(([label]) => label);
+
+    if (missingFields.length > 0) {
+      setError(`Please fill in: ${missingFields.join(", ")}.`);
       return;
     }
 
@@ -78,6 +61,11 @@ function AddDoctor() {
       return;
     }
 
+    if (formData.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
     if (Number(formData.fees) < 0) {
       setError("Consultation fees cannot be negative.");
       return;
@@ -87,22 +75,24 @@ function AddDoctor() {
       setLoading(true);
 
       await addDoctor({
-        ...formData,
+        name: formData.name,
+        email: formData.email,
+        mobile: formData.mobile,
+        password: formData.password,
+        specialization: formData.specialization,
+        qualification: formData.qualification,
         fees: Number(formData.fees),
+        isavailable: formData.isAvailable,
       });
 
       alert("Doctor added successfully.");
       navigate("/admin/doctors");
     } catch (err) {
-      setError(err?.message || "Unable to add doctor.");
+      setError(err?.response?.data?.message || err?.message || "Unable to add doctor.");
     } finally {
       setLoading(false);
     }
   };
-
-  if (clinicLoading) {
-    return <Loader message="Loading clinics..." />;
-  }
 
   return (
     <div className="page-container">
@@ -170,26 +160,19 @@ function AddDoctor() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="clinicId">Select Clinic *</label>
-              <select
-                id="clinicId"
-                name="clinicId"
-                value={formData.clinicId}
+              <label htmlFor="password">Temporary Password *</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                minLength={6}
+                placeholder="Create a password for the doctor"
+                value={formData.password}
                 onChange={handleChange}
                 required
-              >
-                <option value="">Select Clinic</option>
-
-                {clinics.map((clinic) => (
-                  <option
-                    key={clinic._id || clinic.id}
-                    value={clinic._id || clinic.id}
-                  >
-                    {clinic.name}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
+
 
             <div className="form-group">
               <label htmlFor="specialization">Specialization *</label>

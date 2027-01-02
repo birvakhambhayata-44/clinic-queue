@@ -7,10 +7,6 @@ const adminMenuItems = [
     { name: "All Doctors", path: "/admin/doctors" },
     { name: "Add Doctor", path: "/admin/doctors/add" },
   ] },
-  { name: "Clinics", icon: "⌂", children: [
-    { name: "All Clinics", path: "/admin/clinics" },
-    { name: "Add Clinic", path: "/admin/clinics/add" },
-  ] },
   { name: "Schedules", icon: "▣", children: [
     { name: "All Schedules", path: "/admin/schedules" },
     { name: "Add Schedule", path: "/admin/schedules/add" },

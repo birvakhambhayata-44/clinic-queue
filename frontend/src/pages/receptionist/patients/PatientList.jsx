@@ -147,11 +147,11 @@ function PatientList() {
                       </strong>
                     </td>
 
-                    <td>{patient.email || "N/A"}</td>
+                    <td>{patient.email || patient.userid?.email || "N/A"}</td>
                     <td>{patient.mobile || "N/A"}</td>
                     <td>{patient.gender || "N/A"}</td>
                     <td>{patient.age ?? "N/A"}</td>
-                    <td>{patient.bloodGroup || "N/A"}</td>
+                    <td>{patient.bloodGroup || patient.bloodgroup || "N/A"}</td>
 
                     <td>
                       <StatusBadge

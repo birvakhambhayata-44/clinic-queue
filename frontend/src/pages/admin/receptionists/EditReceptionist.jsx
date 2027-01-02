@@ -4,7 +4,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { UserRound, Save, ArrowLeft } from "lucide-react";
 
 import api from "../../../services/api";
-import { getAllClinics } from "../../../services/clinicService";
 import Loader from "../../../components/Loader";
 import {
   validateEmail,
@@ -16,7 +15,6 @@ function EditReceptionist() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [clinics, setClinics] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -26,7 +24,6 @@ function EditReceptionist() {
     name: "",
     email: "",
     mobile: "",
-    clinicId: "",
     isActive: true,
   });
 
@@ -36,10 +33,7 @@ function EditReceptionist() {
         setLoading(true);
         setError("");
 
-        const [receptionistResponse, clinicResponse] = await Promise.all([
-          api.get(`/receptionists/${id}`),
-          getAllClinics(),
-        ]);
+        const receptionistResponse = await api.get(`/receptionists/${id}`);
 
         const receptionistData =
           receptionistResponse.data?.data || receptionistResponse.data;
@@ -47,25 +41,11 @@ function EditReceptionist() {
         const receptionist =
           receptionistData.receptionist || receptionistData;
 
-        const clinicData =
-          clinicResponse.data?.data || clinicResponse.data || [];
-
-        setClinics(
-          Array.isArray(clinicData)
-            ? clinicData
-            : clinicData.clinics || []
-        );
-
         setFormData({
           name: receptionist.name || "",
           email: receptionist.email || "",
           mobile: receptionist.mobile || "",
-          clinicId:
-            receptionist.clinicId?._id ||
-            receptionist.clinicId ||
-            receptionist.clinic?._id ||
-            "",
-          isActive: receptionist.isActive ?? true,
+          isActive: receptionist.isactive ?? receptionist.isActive ?? true,
         });
       } catch (err) {
         setError(err?.message || "Unable to load receptionist details.");
@@ -104,10 +84,6 @@ function EditReceptionist() {
 
     if (!validateMobile(formData.mobile)) {
       newErrors.mobile = "Enter a valid 10-digit mobile number.";
-    }
-
-    if (!formData.clinicId) {
-      newErrors.clinicId = "Please select a clinic.";
     }
 
     setErrors(newErrors);
@@ -217,30 +193,6 @@ function EditReceptionist() {
             />
             {errors.mobile && (
               <small className="error-text">{errors.mobile}</small>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label>Assign Clinic *</label>
-            <select
-              name="clinicId"
-              value={formData.clinicId}
-              onChange={handleChange}
-            >
-              <option value="">Select Clinic</option>
-
-              {clinics.map((clinic) => (
-                <option
-                  key={clinic._id || clinic.id}
-                  value={clinic._id || clinic.id}
-                >
-                  {clinic.name}
-                </option>
-              ))}
-            </select>
-
-            {errors.clinicId && (
-              <small className="error-text">{errors.clinicId}</small>
             )}
           </div>
 

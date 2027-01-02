@@ -34,7 +34,7 @@ function EditSchedule() {
         setError("");
 
         const [scheduleResponse, doctorResponse] = await Promise.all([
-          api.get(`/schedules/${id}`),
+          api.get(`/doctor-schedules/${id}`),
           getAllDoctors(),
         ]);
 
@@ -54,15 +54,15 @@ function EditSchedule() {
 
         setFormData({
           doctorId:
-            schedule.doctorId?._id ||
-            schedule.doctorId ||
+            schedule.doctorid?._id ||
+            schedule.doctorid ||
             schedule.doctor?._id ||
             schedule.doctor ||
             "",
           day: schedule.day || "",
-          startTime: schedule.startTime || "",
-          endTime: schedule.endTime || "",
-          maxPatients: schedule.maxPatients ?? "",
+          startTime: schedule.starttime || "",
+          endTime: schedule.endtime || "",
+          maxPatients: schedule.maxpatients ?? "",
           isAvailable:
             schedule.isAvailable ??
             schedule.isavailable ??
@@ -141,14 +141,17 @@ function EditSchedule() {
     try {
       setSaving(true);
 
-      await api.put(`/schedules/${id}`, {
-        ...formData,
-        maxPatients: Number(formData.maxPatients),
+      await api.put(`/doctor-schedules/${id}`, {
+        day: formData.day,
+        starttime: formData.startTime,
+        endtime: formData.endTime,
+        maxpatients: Number(formData.maxPatients),
+        isavailable: formData.isAvailable,
       });
 
       navigate("/admin/schedules");
     } catch (err) {
-      setError(err?.message || "Unable to update doctor schedule.");
+      setError(err?.response?.data?.message || err?.message || "Unable to update doctor schedule.");
     } finally {
       setSaving(false);
     }

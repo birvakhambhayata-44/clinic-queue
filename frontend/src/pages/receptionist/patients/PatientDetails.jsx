@@ -115,7 +115,7 @@ function PatientDetails() {
             <Mail size={19} />
             <div>
               <label>Email Address</label>
-              <p>{patient.email || "N/A"}</p>
+            <p>{patient.email || patient.userid?.email || "N/A"}</p>
             </div>
           </div>
 
@@ -147,7 +147,7 @@ function PatientDetails() {
             <Droplet size={19} />
             <div>
               <label>Blood Group</label>
-              <p>{patient.bloodGroup || "N/A"}</p>
+              <p>{patient.bloodGroup || patient.bloodgroup || "N/A"}</p>
             </div>
           </div>
 

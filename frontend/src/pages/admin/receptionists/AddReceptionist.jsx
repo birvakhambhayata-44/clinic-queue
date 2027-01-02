@@ -1,23 +1,19 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { UserPlus, Save, ArrowLeft } from "lucide-react";
 
 import api from "../../../services/api";
-import { getAllClinics } from "../../../services/clinicService";
 import {
   validateEmail,
   validateMobile,
   validatePassword,
   validateName,
 } from "../../../utils/validation";
-import Loader from "../../../components/Loader";
 
 function AddReceptionist() {
   const navigate = useNavigate();
 
-  const [clinics, setClinics] = useState([]);
-  const [loadingClinics, setLoadingClinics] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [errors, setErrors] = useState({});
@@ -27,28 +23,8 @@ function AddReceptionist() {
     email: "",
     mobile: "",
     password: "",
-    clinicId: "",
     isActive: true,
   });
-
-  useEffect(() => {
-    const fetchClinics = async () => {
-      try {
-        const response = await getAllClinics();
-        const data = response.data?.data || response.data || [];
-
-        setClinics(
-          Array.isArray(data) ? data : data.clinics || []
-        );
-      } catch (err) {
-        setError(err?.message || "Unable to load clinics.");
-      } finally {
-        setLoadingClinics(false);
-      }
-    };
-
-    fetchClinics();
-  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -83,10 +59,6 @@ function AddReceptionist() {
       newErrors.password = "Password must contain at least 8 characters.";
     }
 
-    if (!formData.clinicId) {
-      newErrors.clinicId = "Please select a clinic.";
-    }
-
     setErrors(newErrors);
 
     return Object.keys(newErrors).length === 0;
@@ -116,10 +88,6 @@ function AddReceptionist() {
       setSaving(false);
     }
   };
-
-  if (loadingClinics) {
-    return <Loader message="Loading clinics..." />;
-  }
 
   return (
     <div className="page-container">
@@ -209,30 +177,6 @@ function AddReceptionist() {
             />
             {errors.password && (
               <small className="error-text">{errors.password}</small>
-            )}
-          </div>
-
-          <div className="form-group">
-            <label>Assign Clinic *</label>
-            <select
-              name="clinicId"
-              value={formData.clinicId}
-              onChange={handleChange}
-            >
-              <option value="">Select Clinic</option>
-
-              {clinics.map((clinic) => (
-                <option
-                  key={clinic._id || clinic.id}
-                  value={clinic._id || clinic.id}
-                >
-                  {clinic.name}
-                </option>
-              ))}
-            </select>
-
-            {errors.clinicId && (
-              <small className="error-text">{errors.clinicId}</small>
             )}
           </div>
 

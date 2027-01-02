@@ -44,13 +44,13 @@ function MyProfile() {
     try {
       setLoading(true);
 
-      const response = await api.get("/doctors/profile/me");
+      const response = await api.get("/doctors/my-profile");
       const data = response.data?.data || response.data;
 
       setFormData({
-        name: data.name || user?.name || "",
-        email: data.email || user?.email || "",
-        mobile: data.mobile || user?.mobile || "",
+        name: data.name || data.userid?.name || user?.name || "",
+        email: data.userid?.email || user?.email || "",
+        mobile: data.userid?.mobile || user?.mobile || "",
         specialization: data.specialization || "",
         qualification: data.qualification || "",
       });
@@ -98,7 +98,7 @@ function MyProfile() {
       setSaving(true);
 
       const response = await api.put(
-        "/doctors/profile/me",
+        "/doctors/my-profile",
         formData
       );
 

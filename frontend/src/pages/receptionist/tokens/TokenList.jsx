@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Search, RefreshCw, Ticket } from "lucide-react";
 
 import {
@@ -12,11 +12,12 @@ import StatusBadge from "../../../components/StatusBadge";
 import { useNotification } from "../../../context/NotificationContext";
 
 function TokenList() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { showNotification } = useNotification();
 
   const [tokens, setTokens] = useState([]);
   const [filteredTokens, setFilteredTokens] = useState([]);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParams.get("token") || "");
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
@@ -34,11 +35,16 @@ function TokenList() {
       setLoading(true);
 
       const response = await getAllTokens();
-      const data = response.data?.data || response.data;
+      let data = response;
+      while (data && !Array.isArray(data)) {
+        if (Array.isArray(data.tokens)) {
+          data = data.tokens;
+          break;
+        }
+        data = data.data;
+      }
 
-      const tokenData = Array.isArray(data)
-        ? data
-        : data?.tokens || [];
+      const tokenData = Array.isArray(data) ? data : [];
 
       setTokens(tokenData);
     } catch (error) {
@@ -59,18 +65,18 @@ function TokenList() {
 
       result = result.filter((token) => {
         const patientName =
+          token.appointmentid?.patientid?.name ||
           token.patientId?.name ||
           token.patientName ||
           "";
 
         const doctorName =
+          token.doctorid?.name ||
           token.doctorId?.name ||
           token.doctorName ||
           "";
 
-        const tokenNumber = String(
-          token.tokenNumber || token.number || ""
-        );
+        const tokenNumber = String(token.tokenNo || token.tokenNumber || token.number || "");
 
         return (
           patientName.toLowerCase().includes(query) ||
@@ -183,7 +189,15 @@ function TokenList() {
             type="text"
             placeholder="Search token, patient or doctor..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setSearch(value);
+              if (searchParams.has("token")) {
+                const next = new URLSearchParams(searchParams);
+                next.delete("token");
+                setSearchParams(next, { replace: true });
+              }
+            }}
           />
         </div>
 
@@ -194,7 +208,6 @@ function TokenList() {
           <option value="all">All Statuses</option>
           <option value="waiting">Waiting</option>
           <option value="called">Called</option>
-          <option value="in-progress">In Progress</option>
           <option value="completed">Completed</option>
           <option value="skipped">Skipped</option>
         </select>
@@ -231,18 +244,20 @@ function TokenList() {
                   <tr key={tokenId}>
                     <td>
                       <strong>
-                        {token.tokenNumber || token.number || "N/A"}
+                        {token.tokenNo || token.tokenNumber || token.number || "N/A"}
                       </strong>
                     </td>
 
                     <td>
-                      {token.patientId?.name ||
+                      {token.appointmentid?.patientid?.name ||
+                        token.patientId?.name ||
                         token.patientName ||
                         "N/A"}
                     </td>
 
                     <td>
-                      {token.doctorId?.name ||
+                      {token.doctorid?.name ||
+                        token.doctorId?.name ||
                         token.doctorName ||
                         "N/A"}
                     </td>
@@ -253,7 +268,7 @@ function TokenList() {
                         : "N/A"}
                     </td>
 
-                    <td>{token.time || "N/A"}</td>
+                    <td>{token.date ? new Date(token.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "N/A"}</td>
 
                     <td>
                       <StatusBadge status={token.status || "waiting"} />
@@ -269,7 +284,6 @@ function TokenList() {
                       >
                         <option value="waiting">Waiting</option>
                         <option value="called">Called</option>
-                        <option value="in-progress">In Progress</option>
                         <option value="completed">Completed</option>
                         <option value="skipped">Skipped</option>
                       </select>
@@ -292,3 +306,4 @@ function TokenList() {
 }
 
 export default TokenList;
+

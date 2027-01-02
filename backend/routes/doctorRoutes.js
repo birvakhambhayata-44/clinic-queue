@@ -9,6 +9,7 @@ const {
   updateDoctor,
   deleteDoctor,
   getMyDoctorProfile,
+  updateMyDoctorProfile,
   getDoctorDashboard,
 } = require("../controllers/doctorController");
 
@@ -45,6 +46,13 @@ router.get(
   protect,
   authorizeRoles("doctor"),
   getMyDoctorProfile
+);
+
+router.put(
+  "/my-profile",
+  protect,
+  authorizeRoles("doctor"),
+  updateMyDoctorProfile
 );
 
 // Get Doctor By ID

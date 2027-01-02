@@ -8,6 +8,7 @@ const {
   getMyAppointments,
   getAppointmentById,
   cancelAppointment,
+  updateAppointment,
   updateAppointmentStatus,
 } = require("../controllers/appointmentController");
 
@@ -44,6 +45,13 @@ router.patch(
   protect,
   authorizeRoles("admin", "receptionist"),
   updateAppointmentStatus
+);
+
+router.put(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "receptionist"),
+  updateAppointment
 );
 
 // Cancel Appointment

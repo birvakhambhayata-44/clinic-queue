@@ -3,47 +3,82 @@ const Doctor = require("../models/Doctor");
 const User = require("../models/User");
 const Appointment = require("../models/Appointment");
 const Token = require("../models/Token");
+const Clinic = require("../models/Clinic");
+const bcrypt = require("bcryptjs");
 
 // Add Doctor
 const addDoctor = async (req, res) => {
   try {
     const {
-      userid,
       clinicid,
       name,
+      email,
+      mobile,
+      password,
       specialization,
       qualification,
       fees,
-      isavailable,
+      isavailable = true,
     } = req.body;
 
-    const user = await User.findById(userid);
-
-    if (!user || user.role !== "doctor") {
+    if (!name || !email || !mobile || !password || !specialization || !qualification || fees === undefined) {
       return res.status(400).json({
         success: false,
-        message: "Valid doctor user account not found.",
+        message: "Please provide all required doctor and account fields.",
       });
     }
 
-    const existingDoctor = await Doctor.findOne({ userid });
-
-    if (existingDoctor) {
-      return res.status(400).json({
-        success: false,
-        message: "Doctor profile already exists.",
-      });
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, message: "Password must be at least 6 characters." });
     }
 
-    const doctor = await Doctor.create({
-      userid,
-      clinicid,
-      name,
-      specialization,
-      qualification,
-      fees,
-      isavailable,
-    });
+    const clinic = clinicid
+      ? await Clinic.findById(clinicid)
+      : await Clinic.findOne().sort({ _id: 1 });
+    if (!clinic) {
+      return res.status(404).json({ success: false, message: "Clinic not found." });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    let user = await User.findOne({ email: normalizedEmail });
+    let createdUser = false;
+
+    if (user && user.role !== "doctor") {
+      return res.status(409).json({ success: false, message: "Email already registered." });
+    }
+
+    if (user && await Doctor.exists({ userid: user._id })) {
+      return res.status(409).json({ success: false, message: "Doctor profile already exists for this account." });
+    }
+
+    if (!user) {
+      const hashedPassword = await bcrypt.hash(password, 10);
+      user = await User.create({
+        name: name.trim(),
+        email: normalizedEmail,
+        mobile: mobile.trim(),
+        password: hashedPassword,
+        role: "doctor",
+        isactive: true,
+      });
+      createdUser = true;
+    }
+
+    let doctor;
+    try {
+      doctor = await Doctor.create({
+        userid: user._id,
+        clinicid: clinic._id,
+        name: name.trim(),
+        specialization,
+        qualification,
+        fees: Number(fees),
+        isavailable,
+      });
+    } catch (error) {
+      if (createdUser) await user.deleteOne();
+      throw error;
+    }
 
     res.status(201).json({
       success: true,
@@ -223,7 +258,9 @@ const getMyDoctorProfile = async (req, res) => {
   try {
     const doctor = await Doctor.findOne({
       userid: req.user._id,
-    }).populate("clinicid", "clinicname city address");
+    })
+      .populate("clinicid", "clinicname city address")
+      .populate("userid", "name email mobile isactive");
 
     if (!doctor) {
       return res.status(404).json({
@@ -244,6 +281,46 @@ const getMyDoctorProfile = async (req, res) => {
   }
 };
 
+const updateMyDoctorProfile = async (req, res) => {
+  try {
+    const doctor = await Doctor.findOne({ userid: req.user._id });
+    if (!doctor) {
+      return res.status(404).json({ success: false, message: "Doctor profile not found." });
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "Doctor account not found." });
+    }
+
+    const { name, email, mobile, specialization, qualification } = req.body;
+    if (email && email.trim().toLowerCase() !== user.email) {
+      const existingUser = await User.findOne({ email: email.trim().toLowerCase(), _id: { $ne: user._id } });
+      if (existingUser) {
+        return res.status(409).json({ success: false, message: "Email already registered." });
+      }
+      user.email = email.trim().toLowerCase();
+    }
+
+    if (name !== undefined) {
+      user.name = name.trim();
+      doctor.name = name.trim();
+    }
+    if (mobile !== undefined) user.mobile = mobile.trim();
+    if (specialization !== undefined) doctor.specialization = specialization.trim();
+    if (qualification !== undefined) doctor.qualification = qualification.trim();
+
+    await Promise.all([user.save(), doctor.save()]);
+    return res.status(200).json({
+      success: true,
+      message: "Doctor profile updated successfully.",
+      data: doctor,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   addDoctor,
   getAllDoctors,
@@ -252,4 +329,5 @@ module.exports = {
   deleteDoctor,
   getDoctorDashboard,
   getMyDoctorProfile,
+  updateMyDoctorProfile,
 };

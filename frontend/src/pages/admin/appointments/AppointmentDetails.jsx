@@ -72,25 +72,25 @@ function AppointmentDetails() {
   }
 
   const patient =
+    appointment.patientid ||
     appointment.patientId ||
     appointment.patient ||
     {};
 
   const doctor =
+    appointment.doctorid ||
     appointment.doctorId ||
     appointment.doctor ||
     {};
 
   const clinic =
+    appointment.clinicid ||
     appointment.clinicId ||
     appointment.clinic ||
     {};
 
-  const appointmentDate =
-    appointment.appointmentDate || appointment.date;
-
-  const appointmentTime =
-    appointment.appointmentTime || appointment.time;
+  const appointmentDate = appointment.date;
+  const appointmentTime = appointment.date;
 
   const appointmentId =
     appointment._id || appointment.id;
@@ -150,7 +150,7 @@ function AppointmentDetails() {
             <Building2 size={20} />
             <div>
               <span>Clinic</span>
-              <strong>{clinic.name || appointment.clinicName || "—"}</strong>
+              <strong>{clinic.clinicname || clinic.name || appointment.clinicName || "—"}</strong>
             </div>
           </div>
 
@@ -205,8 +205,8 @@ function AppointmentDetails() {
             <div>
               <span>Booked On</span>
               <strong>
-                {appointment.createdAt
-                  ? formatDate(appointment.createdAt)
+                {(appointment.createdat || appointment.createdAt)
+                  ? formatDate(appointment.createdat || appointment.createdAt)
                   : "—"}
               </strong>
             </div>

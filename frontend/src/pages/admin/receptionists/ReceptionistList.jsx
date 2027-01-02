@@ -70,7 +70,7 @@ function ReceptionistList() {
       setSelectedReceptionist(null);
       await fetchReceptionists();
     } catch (err) {
-      setError(err?.message || "Unable to delete receptionist.");
+      setError(err?.response?.data?.message || err?.message || "Unable to delete receptionist.");
     } finally {
       setDeleteLoading(false);
     }
@@ -168,6 +168,7 @@ function ReceptionistList() {
 
                         <Link
                           to={`/admin/receptionists/${id}`}
+                          state={{ receptionist }}
                           className="action-btn view-btn"
                           title="View Receptionist"
                         >

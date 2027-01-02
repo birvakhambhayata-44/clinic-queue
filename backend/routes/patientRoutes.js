@@ -9,6 +9,7 @@ const {
   searchPatient,
   getMyPatientProfile,
   updatePatient,
+  deletePatient,
 } = require("../controllers/patientController");
 
 const { protect } = require("../middleware/authMiddleware");
@@ -55,6 +56,13 @@ router.put(
   protect,
   authorizeRoles("admin", "receptionist", "patient"),
   updatePatient
+);
+
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "receptionist"),
+  deletePatient
 );
 
 module.exports = router;

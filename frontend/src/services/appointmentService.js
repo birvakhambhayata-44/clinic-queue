@@ -85,7 +85,7 @@ export const getDoctorAppointments = async (
   params = {}
 ) => {
   const response = await api.get(
-    `/appointments/doctor/${doctorId}`,
+    doctorId ? `/appointments/doctor/${doctorId}` : "/appointments/my-appointments",
     { params }
   );
 

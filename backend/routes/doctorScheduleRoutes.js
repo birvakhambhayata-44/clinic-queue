@@ -6,6 +6,7 @@ const {
   addDoctorSchedule,
   getAllDoctorSchedules,
   getSchedulesByDoctor,
+  getDoctorScheduleById,
   updateDoctorSchedule,
   deleteDoctorSchedule,
 } = require("../controllers/doctorScheduleController");
@@ -35,6 +36,14 @@ router.get(
   protect,
   authorizeRoles("admin", "receptionist", "doctor", "patient"),
   getSchedulesByDoctor
+);
+
+// Get One Schedule
+router.get(
+  "/:id",
+  protect,
+  authorizeRoles("admin", "receptionist", "doctor", "patient"),
+  getDoctorScheduleById
 );
 
 // Update Schedule - Admin Only

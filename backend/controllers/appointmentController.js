@@ -4,22 +4,35 @@ const Appointment = require("../models/Appointment");
 const Patient = require("../models/Patient");
 const Doctor = require("../models/Doctor");
 const Clinic = require("../models/Clinic");
+const Token = require("../models/Token");
 
 // Book Appointment
 
 const bookAppointment = async (req, res) => {
   try {
     const {
-      patientid,
-      doctorid,
-      clinicid,
+      patientid: requestedPatientId,
+      patientId,
+      doctorid: requestedDoctorId,
+      doctorId,
+      clinicid: requestedClinicId,
+      clinicId,
       date,
+      appointmentDate,
+      time,
+      appointmentTime,
       reason
     } = req.body;
 
-    const patient = await Patient.findById(patientid);
-    const doctor = await Doctor.findById(doctorid);
-    const clinic = await Clinic.findById(clinicid);
+    const patientid = req.user.role === "patient"
+      ? (await Patient.findOne({ userid: req.user._id }))?._id
+      : requestedPatientId || patientId;
+    const doctorid = requestedDoctorId || doctorId;
+
+    const patient = patientid ? await Patient.findById(patientid) : null;
+    const doctor = doctorid ? await Doctor.findById(doctorid) : null;
+    const clinicid = requestedClinicId || clinicId || doctor?.clinicid;
+    const clinic = clinicid ? await Clinic.findById(clinicid) : null;
 
     if (!patient || !doctor || !clinic) {
       return res.status(404).json({
@@ -35,7 +48,7 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    if (doctor.clinicid.toString() !== clinicid) {
+    if (doctor.clinicid.toString() !== clinicid.toString()) {
       return res.status(400).json({
         success: false,
         message: "Doctor does not belong to this clinic."
@@ -53,16 +66,20 @@ const bookAppointment = async (req, res) => {
       });
     }
 
-    const appointmentDate = new Date(date);
+    const appointmentDay = date || appointmentDate;
+    const appointmentClock = time || appointmentTime;
+    const appointmentDateTime = new Date(
+      appointmentClock ? `${appointmentDay}T${appointmentClock}` : appointmentDay
+    );
 
-    if (Number.isNaN(appointmentDate.getTime())) {
+    if (!appointmentDay || Number.isNaN(appointmentDateTime.getTime())) {
       return res.status(400).json({
         success: false,
         message: "Invalid appointment date."
       });
     }
 
-    if (appointmentDate < new Date()) {
+    if (appointmentDateTime < new Date()) {
       return res.status(400).json({
         success: false,
         message: "Appointment date cannot be in the past."
@@ -74,7 +91,7 @@ const bookAppointment = async (req, res) => {
       patientid,
       doctorid,
       clinicid,
-      date: appointmentDate,
+      date: appointmentDateTime,
       reason,
       fees: doctor.fees,
       status: "pending"
@@ -96,7 +113,7 @@ Your appointment has been booked successfully.
 Appointment ID: ${appointment._id}
 Doctor: ${doctor.name}
 Clinic: ${clinic.clinicname}
-Appointment Date: ${appointmentDate.toLocaleString("en-IN") }
+Appointment Date: ${appointmentDateTime.toLocaleString("en-IN") }
 Fees: Rs. ${appointment.fees}
 Status: ${appointment.status}
 
@@ -109,7 +126,7 @@ Thank you for choosing our clinic.`,
             <p><b>Appointment ID:</b> ${appointment._id}</p>
             <p><b>Doctor:</b> ${doctor.name}</p>
             <p><b>Clinic:</b> ${clinic.clinicname}</p>
-            <p><b>Appointment Date:</b> ${appointmentDate.toLocaleString("en-IN")}</p>
+            <p><b>Appointment Date:</b> ${appointmentDateTime.toLocaleString("en-IN")}</p>
             <p><b>Fees:</b> Rs. ${appointment.fees}</p>
             <p><b>Status:</b> ${appointment.status}</p>
             <p>Thank you for choosing our clinic.</p>
@@ -322,6 +339,47 @@ const cancelAppointment = async (req, res) => {
   }
 };
 
+// Update an appointment from the receptionist workspace.
+const updateAppointment = async (req, res) => {
+  try {
+    const appointment = await Appointment.findById(req.params.id);
+    if (!appointment) {
+      return res.status(404).json({ success: false, message: "Appointment not found." });
+    }
+    if (["cancelled", "completed"].includes(appointment.status)) {
+      return res.status(400).json({ success: false, message: "Cancelled or completed appointments cannot be edited." });
+    }
+    if (await Token.exists({ appointmentid: appointment._id })) {
+      return res.status(400).json({ success: false, message: "An appointment with a generated token cannot be edited." });
+    }
+
+    const { doctorId, doctorid, date, appointmentDate, time, appointmentTime, reason } = req.body;
+    const nextDoctorId = doctorid || doctorId;
+    const nextDate = date || appointmentDate;
+    const nextTime = time || appointmentTime;
+
+    if (nextDoctorId) {
+      const doctor = await Doctor.findById(nextDoctorId);
+      if (!doctor) return res.status(404).json({ success: false, message: "Doctor not found." });
+      if (!doctor.isavailable) return res.status(400).json({ success: false, message: "Doctor is currently unavailable." });
+      appointment.doctorid = doctor._id;
+      appointment.clinicid = doctor.clinicid;
+      appointment.fees = doctor.fees;
+    }
+    if (nextDate) {
+      const dateTime = new Date(nextTime ? `${nextDate}T${nextTime}` : nextDate);
+      if (Number.isNaN(dateTime.getTime())) return res.status(400).json({ success: false, message: "Invalid appointment date." });
+      appointment.date = dateTime;
+    }
+    if (reason !== undefined) appointment.reason = reason;
+
+    await appointment.save();
+    return res.status(200).json({ success: true, message: "Appointment updated successfully.", data: appointment });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 // Update Appointment Status
 const updateAppointmentStatus = async (req, res) => {
   try {
@@ -372,5 +430,6 @@ module.exports = {
   getMyAppointments,
   getAppointmentById,
   cancelAppointment,
+  updateAppointment,
   updateAppointmentStatus,
 };

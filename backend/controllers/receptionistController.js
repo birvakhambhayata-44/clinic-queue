@@ -209,6 +209,35 @@ const updateReceptionistStatus = async (req, res) => {
   }
 };
 
+// Delete Receptionist
+const deleteReceptionist = async (req, res) => {
+  try {
+    const receptionist = await User.findOne({
+      _id: req.params.id,
+      role: "receptionist",
+    });
+
+    if (!receptionist) {
+      return res.status(404).json({
+        success: false,
+        message: "Receptionist not found.",
+      });
+    }
+
+    await receptionist.deleteOne();
+
+    return res.status(200).json({
+      success: true,
+      message: "Receptionist deleted successfully.",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 // Receptionist Dashboard
 const getReceptionistDashboard = async (req, res) => {
   try {
@@ -272,5 +301,6 @@ module.exports = {
   getReceptionistById,
   updateReceptionist,
   updateReceptionistStatus,
+  deleteReceptionist,
   getReceptionistDashboard
 };

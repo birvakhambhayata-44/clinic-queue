@@ -6,8 +6,8 @@ import api from "./api";
 // =====================================
 
 export const generateToken = async (appointmentId) => {
-  const response = await api.post("/tokens", {
-    appointmentId,
+  const response = await api.post("/tokens/generate", {
+    appointmentid: appointmentId,
   });
 
   return response.data;

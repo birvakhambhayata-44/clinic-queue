@@ -13,16 +13,6 @@ const clinics = [
     email: "citycare@gmail.com",
     openingtime: "09:00 AM",
     closingtime: "08:00 PM"
-  },
-  {
-    _id: "678a20000000000000000002",
-    clinicname: "Health Plus Clinic",
-    address: "Gotri Road",
-    city: "Vadodara",
-    mobile: "9898989899",
-    email: "healthplus@gmail.com",
-    openingtime: "10:00 AM",
-    closingtime: "07:00 PM"
   }
 ];
 

@@ -6,7 +6,10 @@ import api from "./api";
 // =====================================
 
 export const collectPayment = async (paymentData) => {
-  const response = await api.post("/payments", paymentData);
+  const response = await api.post("/payments/collect", {
+    appointmentid: paymentData.appointmentId || paymentData.appointmentid,
+    paymentmethod: paymentData.paymentMethod || paymentData.paymentmethod,
+  });
   return response.data;
 };
 

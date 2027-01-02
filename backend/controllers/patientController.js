@@ -2,6 +2,7 @@
 const Patient = require("../models/Patient");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const Appointment = require("../models/Appointment");
 
 
 // Add Patient - Receptionist
@@ -115,9 +116,10 @@ const getPatientById = async (req, res) => {
 // Search Patient
 const searchPatient = async (req, res) => {
   try {
-    const { name, mobile } = req.query;
+    const { name, mobile, search } = req.query;
+    const searchValue = search?.trim();
 
-    if (!name && !mobile) {
+    if (!name && !mobile && !searchValue) {
       return res.status(400).json({
         success: false,
         message: "Please provide patient name or mobile number.",
@@ -126,15 +128,19 @@ const searchPatient = async (req, res) => {
 
     const searchConditions = [];
 
-    if (name) {
+    const safeName = name || searchValue;
+    const safeMobile = mobile || searchValue;
+    const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    if (safeName) {
       searchConditions.push({
-        name: { $regex: name, $options: "i" },
+        name: { $regex: escapeRegex(safeName), $options: "i" },
       });
     }
 
-    if (mobile) {
+    if (safeMobile) {
       searchConditions.push({
-        mobile: { $regex: mobile, $options: "i" },
+        mobile: { $regex: escapeRegex(safeMobile), $options: "i" },
       });
     }
 
@@ -204,20 +210,23 @@ const updatePatient = async (req, res) => {
       });
     }
 
-    const allowedFields = [
-      "name",
-      "mobile",
-      "age",
-      "gender",
-      "address",
-      "bloodgroup",
-    ];
+    const { name, email, mobile, age, gender, address } = req.body;
+    const bloodgroup = req.body.bloodgroup ?? req.body.bloodGroup;
+    if (name !== undefined) patient.name = name;
+    if (mobile !== undefined) patient.mobile = mobile;
+    if (age !== undefined) patient.age = age;
+    if (gender !== undefined) patient.gender = gender;
+    if (address !== undefined) patient.address = address;
+    if (bloodgroup !== undefined && bloodgroup !== "") patient.bloodgroup = bloodgroup;
 
-    allowedFields.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        patient[field] = req.body[field];
-      }
-    });
+    if (email !== undefined) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const duplicate = await User.findOne({ email: normalizedEmail, _id: { $ne: patient.userid } });
+      if (duplicate) return res.status(409).json({ success: false, message: "Email already registered." });
+      await User.findByIdAndUpdate(patient.userid, { email: normalizedEmail, name: name ?? patient.name, mobile: mobile ?? patient.mobile });
+    } else if (name !== undefined || mobile !== undefined) {
+      await User.findByIdAndUpdate(patient.userid, { ...(name !== undefined && { name }), ...(mobile !== undefined && { mobile }) });
+    }
 
     await patient.save();
 
@@ -234,6 +243,24 @@ const updatePatient = async (req, res) => {
   }
 };
 
+// Delete a patient only when no appointment history would be orphaned.
+const deletePatient = async (req, res) => {
+  try {
+    const patient = await Patient.findById(req.params.id);
+    if (!patient) return res.status(404).json({ success: false, message: "Patient not found." });
+
+    if (await Appointment.exists({ patientid: patient._id })) {
+      return res.status(400).json({ success: false, message: "This patient has appointment history and cannot be deleted." });
+    }
+
+    await Patient.deleteOne({ _id: patient._id });
+    await User.deleteOne({ _id: patient.userid, role: "patient" });
+    return res.status(200).json({ success: true, message: "Patient deleted successfully." });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 module.exports = {
   addPatient,
   getAllPatients,
@@ -241,4 +268,5 @@ module.exports = {
   searchPatient,
   getMyPatientProfile,
   updatePatient,
+  deletePatient,
 };

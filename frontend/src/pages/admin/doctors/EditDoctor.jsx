@@ -7,7 +7,6 @@ import {
   updateDoctor,
 } from "../../../services/doctorService";
 
-import { getAllClinics } from "../../../services/clinicService";
 import Loader from "../../../components/Loader";
 
 function EditDoctor() {
@@ -16,14 +15,12 @@ function EditDoctor() {
 
   const [formData, setFormData] = useState({
     name: "",
-    clinicId: "",
     specialization: "",
     qualification: "",
     fees: "",
     isAvailable: true,
   });
 
-  const [clinics, setClinics] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,26 +31,13 @@ function EditDoctor() {
         setLoading(true);
         setError("");
 
-        const [doctorResponse, clinicResponse] = await Promise.all([
-          getDoctorById(id),
-          getAllClinics(),
-        ]);
+        const doctorResponse = await getDoctorById(id);
 
         const doctor =
           doctorResponse.data?.data || doctorResponse.data;
 
-        const clinicData =
-          clinicResponse.data?.data || clinicResponse.data || [];
-
-        setClinics(
-          Array.isArray(clinicData)
-            ? clinicData
-            : clinicData.clinics || []
-        );
-
         setFormData({
           name: doctor.name || "",
-          clinicId: doctor.clinicId?._id || doctor.clinicId || "",
           specialization: doctor.specialization || "",
           qualification: doctor.qualification || "",
           fees: doctor.fees ?? "",
@@ -84,7 +68,6 @@ function EditDoctor() {
 
     if (
       !formData.name.trim() ||
-      !formData.clinicId ||
       !formData.specialization.trim() ||
       !formData.qualification.trim() ||
       formData.fees === ""
@@ -154,28 +137,6 @@ function EditDoctor() {
                 onChange={handleChange}
                 required
               />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="clinicId">Clinic *</label>
-              <select
-                id="clinicId"
-                name="clinicId"
-                value={formData.clinicId}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select Clinic</option>
-
-                {clinics.map((clinic) => (
-                  <option
-                    key={clinic._id || clinic.id}
-                    value={clinic._id || clinic.id}
-                  >
-                    {clinic.name}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <div className="form-group">

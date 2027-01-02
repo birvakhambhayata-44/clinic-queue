@@ -48,12 +48,14 @@ function AppointmentList() {
 
   const filteredAppointments = appointments.filter((appointment) => {
     const patientName =
+      appointment.patientid?.name ||
       appointment.patientId?.name ||
       appointment.patient?.name ||
       appointment.patientName ||
       "";
 
     const doctorName =
+      appointment.doctorid?.name ||
       appointment.doctorId?.name ||
       appointment.doctor?.name ||
       appointment.doctorName ||
@@ -148,7 +150,6 @@ function AppointmentList() {
               <th>Appointment ID</th>
               <th>Patient</th>
               <th>Doctor</th>
-              <th>Clinic</th>
               <th>Date</th>
               <th>Time</th>
               <th>Fees</th>
@@ -163,21 +164,17 @@ function AppointmentList() {
                 const id = appointment._id || appointment.id;
 
                 const patientName =
+                  appointment.patientid?.name ||
                   appointment.patientId?.name ||
                   appointment.patient?.name ||
                   appointment.patientName ||
                   "—";
 
                 const doctorName =
+                  appointment.doctorid?.name ||
                   appointment.doctorId?.name ||
                   appointment.doctor?.name ||
                   appointment.doctorName ||
-                  "—";
-
-                const clinicName =
-                  appointment.clinicId?.name ||
-                  appointment.clinic?.name ||
-                  appointment.clinicName ||
                   "—";
 
                 return (
@@ -185,22 +182,12 @@ function AppointmentList() {
                     <td>{id?.toString().slice(-8) || "—"}</td>
                     <td>{patientName}</td>
                     <td>{doctorName}</td>
-                    <td>{clinicName}</td>
-
                     <td>
-                      {appointment.appointmentDate
-                        ? formatDate(appointment.appointmentDate)
-                        : appointment.date
-                          ? formatDate(appointment.date)
-                          : "—"}
+                      {appointment.date ? formatDate(appointment.date) : "—"}
                     </td>
 
                     <td>
-                      {appointment.appointmentTime
-                        ? formatTime(appointment.appointmentTime)
-                        : appointment.time
-                          ? formatTime(appointment.time)
-                          : "—"}
+                      {appointment.date ? formatTime(appointment.date) : "—"}
                     </td>
 
                     <td>
@@ -229,7 +216,7 @@ function AppointmentList() {
               })
             ) : (
               <tr>
-                <td colSpan="9" className="empty-table">
+                <td colSpan="8" className="empty-table">
                   No appointments found.
                 </td>
               </tr>

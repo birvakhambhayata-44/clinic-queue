@@ -6,11 +6,12 @@ import {
   CreditCard,
   IndianRupee,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { getAllPayments } from "../../../services/paymentService";
 import Loader from "../../../components/Loader";
 import StatusBadge from "../../../components/StatusBadge";
-import { formatDate, formatCurrency } from "../../../utils/formatDate";
+import { formatDate, formatTime, formatCurrency } from "../../../utils/formatDate";
 import { useNotification } from "../../../context/NotificationContext";
 
 function PaymentHistory() {
@@ -48,7 +49,7 @@ function PaymentHistory() {
 
   const filteredPayments = payments.filter((payment) => {
     const patientName =
-      payment.patientId?.name ||
+      payment.patientid?.name || payment.patientId?.name ||
       payment.patientName ||
       "";
 
@@ -64,7 +65,7 @@ function PaymentHistory() {
 
     const matchesStatus =
       statusFilter === "all" ||
-      (payment.status || "").toLowerCase() === statusFilter;
+      (payment.paymentstatus || payment.status || "").toLowerCase() === statusFilter;
 
     return matchesSearch && matchesStatus;
   });
@@ -72,7 +73,7 @@ function PaymentHistory() {
   const totalRevenue = payments
     .filter(
       (payment) =>
-        (payment.status || "").toLowerCase() === "paid"
+        (payment.paymentstatus || payment.status || "").toLowerCase() === "paid"
     )
     .reduce(
       (total, payment) =>
@@ -81,11 +82,11 @@ function PaymentHistory() {
     );
 
   const paidCount = payments.filter(
-    (payment) => payment.status === "paid"
+    (payment) => (payment.paymentstatus || payment.status) === "paid"
   ).length;
 
   const pendingCount = payments.filter(
-    (payment) => payment.status === "pending"
+    (payment) => (payment.paymentstatus || payment.status) === "pending"
   ).length;
 
   if (loading) {
@@ -182,7 +183,10 @@ function PaymentHistory() {
 
           <tbody>
             {filteredPayments.length > 0 ? (
-              filteredPayments.map((payment) => (
+              filteredPayments.map((payment) => {
+                const appointment = payment.appointmentid || payment.appointmentId;
+                const appointmentId = appointment?._id || appointment?.id || (typeof appointment === "string" ? appointment : "");
+                return (
                 <tr key={payment._id || payment.id}>
                   <td>
                     {payment.transactionId ||
@@ -190,16 +194,19 @@ function PaymentHistory() {
                   </td>
 
                   <td>
-                    {payment.patientId?.name ||
+                    {payment.patientid?.name || payment.patientId?.name ||
                       payment.patientName ||
                       "N/A"}
                   </td>
 
                   <td>
-                    {payment.appointmentId?.appointmentNumber ||
-                      payment.appointmentId?._id ||
-                      payment.appointmentId ||
-                      "N/A"}
+                    {appointmentId ? (
+                      appointment?.date ? (
+                        <Link to={`/receptionist/appointments/${appointmentId}`} className="payment-appointment-time">
+                          {formatTime(appointment.date)}
+                        </Link>
+                      ) : "N/A"
+                    ) : "N/A"}
                   </td>
 
                   <td>
@@ -209,11 +216,13 @@ function PaymentHistory() {
                   </td>
 
                   <td>
-                    {payment.paymentMethod || "N/A"}
+                    {payment.paymentmethod || payment.paymentMethod || "N/A"}
                   </td>
 
                   <td>
-                    {payment.createdAt
+                    {payment.paidAt
+                      ? formatDate(payment.paidAt)
+                      : payment.createdAt
                       ? formatDate(payment.createdAt)
                       : payment.date
                         ? formatDate(payment.date)
@@ -222,11 +231,12 @@ function PaymentHistory() {
 
                   <td>
                     <StatusBadge
-                      status={payment.status || "pending"}
+                      status={payment.paymentstatus || payment.status || "pending"}
                     />
                   </td>
                 </tr>
-              ))
+                );
+              })
             ) : (
               <tr>
                 <td colSpan="7" className="empty-table">

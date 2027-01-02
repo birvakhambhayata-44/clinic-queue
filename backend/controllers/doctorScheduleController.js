@@ -103,6 +103,31 @@ const getSchedulesByDoctor = async (req, res) => {
   }
 };
 
+// Get One Doctor Schedule
+const getDoctorScheduleById = async (req, res) => {
+  try {
+    const schedule = await DoctorSchedule.findById(req.params.id)
+      .populate("doctorid", "name specialization clinicid");
+
+    if (!schedule) {
+      return res.status(404).json({
+        success: false,
+        message: "Doctor schedule not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: schedule,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 // Update Doctor Schedule
 const updateDoctorSchedule = async (req, res) => {
   try {
@@ -174,6 +199,7 @@ module.exports = {
   addDoctorSchedule,
   getAllDoctorSchedules,
   getSchedulesByDoctor,
+  getDoctorScheduleById,
   updateDoctorSchedule,
   deleteDoctorSchedule,
 };

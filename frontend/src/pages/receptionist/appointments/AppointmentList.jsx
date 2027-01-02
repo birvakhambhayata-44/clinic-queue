@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Eye, XCircle, CalendarDays } from "lucide-react";
+import { Plus, Eye, Edit, XCircle, CalendarDays } from "lucide-react";
 
 import {
   getAllAppointments,
@@ -52,11 +52,13 @@ function AppointmentList() {
 
   const filteredAppointments = appointments.filter((appointment) => {
     const patientName =
+      appointment.patientid?.name ||
       appointment.patientId?.name ||
       appointment.patientName ||
       "";
 
     const doctorName =
+      appointment.doctorid?.name ||
       appointment.doctorId?.name ||
       appointment.doctorName ||
       "";
@@ -165,7 +167,6 @@ function AppointmentList() {
                 <th>Appointment ID</th>
                 <th>Patient</th>
                 <th>Doctor</th>
-                <th>Clinic</th>
                 <th>Date</th>
                 <th>Time</th>
                 <th>Fees</th>
@@ -188,26 +189,22 @@ function AppointmentList() {
                       </td>
 
                       <td>
-                        {appointment.patientId?.name ||
+                        {appointment.patientid?.name ||
+                          appointment.patientId?.name ||
                           appointment.patientName ||
                           "N/A"}
                       </td>
 
                       <td>
-                        {appointment.doctorId?.name ||
+                        {appointment.doctorid?.name ||
+                          appointment.doctorId?.name ||
                           appointment.doctorName ||
-                          "N/A"}
-                      </td>
-
-                      <td>
-                        {appointment.clinicId?.name ||
-                          appointment.clinicName ||
                           "N/A"}
                       </td>
 
                       <td>{formatDate(appointment.date)}</td>
 
-                      <td>{formatTime(appointment.time)}</td>
+                      <td>{formatTime(appointment.date)}</td>
 
                       <td>₹{Number(appointment.fees || 0).toFixed(2)}</td>
 
@@ -224,6 +221,12 @@ function AppointmentList() {
                           >
                             <Eye size={16} />
                           </Link>
+
+                          {!['cancelled', 'completed'].includes((appointment.status || '').toLowerCase()) && (
+                            <Link to={`/receptionist/appointments/edit/${id}`} className="action-btn edit-btn" title="Edit Appointment">
+                              <Edit size={16} />
+                            </Link>
+                          )}
 
                           {!["cancelled", "completed"].includes(
                             appointment.status?.toLowerCase()
@@ -244,7 +247,7 @@ function AppointmentList() {
                 })
               ) : (
                 <tr>
-                  <td colSpan="9" className="empty-table">
+                  <td colSpan="8" className="empty-table">
                     No appointments found.
                   </td>
                 </tr>

@@ -28,7 +28,14 @@ function MySchedule() {
     try {
       setLoading(true);
 
-      const response = await api.get("/schedules/my-schedule");
+      const doctorResponse = await api.get("/doctors/my-profile");
+      const doctor = doctorResponse.data?.data || doctorResponse.data;
+
+      if (!doctor?._id) {
+        throw new Error("Doctor profile not found.");
+      }
+
+      const response = await api.get(`/doctor-schedules/doctor/${doctor._id}`);
 
       const data = response.data?.data || response.data;
 
@@ -94,8 +101,8 @@ function MySchedule() {
                 <h3>{schedule.day}</h3>
 
                 <StatusBadge
-                  status={
-                    schedule.isAvailable ? "available" : "unavailable"
+                    status={
+                    schedule.isavailable ? "available" : "unavailable"
                   }
                 />
               </div>
@@ -105,8 +112,8 @@ function MySchedule() {
                 <div>
                   <label>Working Hours</label>
                   <p>
-                    {formatTime(schedule.startTime)} -{" "}
-                    {formatTime(schedule.endTime)}
+                    {formatTime(schedule.starttime)} -{" "}
+                    {formatTime(schedule.endtime)}
                   </p>
                 </div>
               </div>
@@ -115,7 +122,7 @@ function MySchedule() {
                 <Users size={19} />
                 <div>
                   <label>Maximum Patients</label>
-                  <p>{schedule.maxPatients || 0} Patients</p>
+                  <p>{schedule.maxpatients || 0} Patients</p>
                 </div>
               </div>
 

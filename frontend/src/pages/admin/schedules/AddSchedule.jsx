@@ -108,14 +108,18 @@ function AddSchedule() {
     try {
       setSaving(true);
 
-      await api.post("/schedules", {
-        ...formData,
-        maxPatients: Number(formData.maxPatients),
+      await api.post("/doctor-schedules", {
+        doctorid: formData.doctorId,
+        day: formData.day,
+        starttime: formData.startTime,
+        endtime: formData.endTime,
+        maxpatients: Number(formData.maxPatients),
+        isavailable: formData.isAvailable,
       });
 
       navigate("/admin/schedules");
     } catch (err) {
-      setError(err?.message || "Unable to create doctor schedule.");
+      setError(err?.response?.data?.message || err?.message || "Unable to create doctor schedule.");
     } finally {
       setSaving(false);
     }

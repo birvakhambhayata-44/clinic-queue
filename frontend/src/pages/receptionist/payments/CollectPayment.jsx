@@ -6,13 +6,15 @@ import {
   IndianRupee,
   UserRound,
   CalendarDays,
+  Stethoscope,
+  Clock,
 } from "lucide-react";
 
 import { getAllAppointments } from "../../../services/appointmentService";
-import { collectPayment } from "../../../services/paymentService";
+import { collectPayment, getAllPayments } from "../../../services/paymentService";
 import Loader from "../../../components/Loader";
 import { PAYMENT_METHODS } from "../../../utils/constants";
-import { formatCurrency } from "../../../utils/formatDate";
+import { formatCurrency, formatDate, formatTime } from "../../../utils/formatDate";
 import { useNotification } from "../../../context/NotificationContext";
 
 function CollectPayment() {
@@ -39,19 +41,29 @@ function CollectPayment() {
     try {
       setLoading(true);
 
-      const response = await getAllAppointments();
+      const [response, paymentResponse] = await Promise.all([
+        getAllAppointments(),
+        getAllPayments(),
+      ]);
       const data = response.data?.data || response.data;
+      const paymentData = paymentResponse.data?.data || paymentResponse.data;
 
       const appointmentData = Array.isArray(data)
         ? data
         : data?.appointments || [];
+      const payments = Array.isArray(paymentData)
+        ? paymentData
+        : paymentData?.payments || [];
+      const paidAppointmentIds = new Set(payments.map((payment) => {
+        const id = payment.appointmentid?._id || payment.appointmentid?.id || payment.appointmentid;
+        return id ? String(id) : "";
+      }));
 
       setAppointments(
         appointmentData.filter(
           (appointment) =>
-            !["cancelled", "completed"].includes(
-              (appointment.status || "").toLowerCase()
-            )
+            (appointment.status || "").trim().toLowerCase() !== "cancelled" &&
+            !paidAppointmentIds.has(String(appointment._id || appointment.id))
         )
       );
     } catch (error) {
@@ -165,41 +177,42 @@ function CollectPayment() {
                   key={appointment._id || appointment.id}
                   value={appointment._id || appointment.id}
                 >
-                  {appointment.patientId?.name ||
-                    appointment.patientName ||
-                    "Patient"}{" "}
-                  -{" "}
-                  {appointment.doctorId?.name ||
-                    appointment.doctorName ||
-                    "Doctor"}{" "}
-                  - {appointment.date
-                    ? new Date(appointment.date).toLocaleDateString()
-                    : "Date unavailable"}
+                  {formatDate(appointment.date)} {formatTime(appointment.date)} — {appointment.patientid?.name || appointment.patientId?.name || appointment.patientName || "Patient"} — {appointment.doctorid?.name || appointment.doctorId?.name || appointment.doctorName || "Doctor"} — {formatCurrency(appointment.fees || 0)}
                 </option>
               ))}
             </select>
           </div>
 
+          {appointments.length === 0 && (
+            <div className="form-help-text">
+              <p>There are no unpaid appointments available for payment.</p>
+            </div>
+          )}
+
           {selectedAppointment && (
             <div className="selected-appointment-info">
-              <h4>Appointment Details</h4>
+              <h4>Payment for Appointment #{String(selectedAppointment._id || selectedAppointment.id).slice(-6)}</h4>
 
               <p>
                 <UserRound size={15} /> Patient:{" "}
-                {selectedAppointment.patientId?.name ||
+                {selectedAppointment.patientid?.name || selectedAppointment.patientId?.name ||
                   selectedAppointment.patientName ||
                   "N/A"}
               </p>
 
               <p>
-                Doctor:{" "}
-                {selectedAppointment.doctorId?.name ||
+                <Stethoscope size={15} /> Doctor:{" "}
+                {selectedAppointment.doctorid?.name || selectedAppointment.doctorId?.name ||
                   selectedAppointment.doctorName ||
                   "N/A"}
               </p>
 
+              <p><CalendarDays size={15} /> Appointment Date: {formatDate(selectedAppointment.date)}</p>
+              <p><Clock size={15} /> Appointment Time: {formatTime(selectedAppointment.date)}</p>
+              <p>Status: <strong>{selectedAppointment.status || "pending"}</strong></p>
+
               <p>
-                Appointment Fee:{" "}
+                Amount Due:{" "}
                 {formatCurrency(selectedAppointment.fees || 0)}
               </p>
             </div>
@@ -220,6 +233,7 @@ function CollectPayment() {
                 placeholder="Enter amount"
                 value={formData.amount}
                 onChange={handleChange}
+                readOnly
                 required
               />
             </div>
@@ -280,7 +294,7 @@ function CollectPayment() {
             <button
               type="submit"
               className="btn-primary"
-              disabled={submitting}
+                disabled={submitting || !selectedAppointment}
             >
               <CreditCard size={18} />
               {submitting ? "Processing..." : "Collect Payment"}

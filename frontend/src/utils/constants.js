@@ -52,7 +52,7 @@ export const PAYMENT_METHODS = [
   "Cash",
   "UPI",
   "Card",
-  "Online",
+  "Net Banking",
 ];
 
 // =====================================

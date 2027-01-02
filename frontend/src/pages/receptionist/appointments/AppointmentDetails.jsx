@@ -7,7 +7,6 @@ import {
   Clock,
   UserRound,
   Stethoscope,
-  Building2,
   IndianRupee,
   FileText,
   Edit,
@@ -72,18 +71,15 @@ function AppointmentDetails() {
   }
 
   const patientName =
+    appointment.patientid?.name ||
     appointment.patientId?.name ||
     appointment.patientName ||
     "N/A";
 
   const doctorName =
+    appointment.doctorid?.name ||
     appointment.doctorId?.name ||
     appointment.doctorName ||
-    "N/A";
-
-  const clinicName =
-    appointment.clinicId?.name ||
-    appointment.clinicName ||
     "N/A";
 
   const status = appointment.status || "pending";
@@ -129,8 +125,8 @@ function AppointmentDetails() {
             </h2>
             <p>
               Created:{" "}
-              {appointment.createdAt
-                ? formatDate(appointment.createdAt)
+              {(appointment.createdat || appointment.createdAt)
+                ? formatDate(appointment.createdat || appointment.createdAt)
                 : "N/A"}
             </p>
           </div>
@@ -156,14 +152,6 @@ function AppointmentDetails() {
           </div>
 
           <div className="appointment-detail-item">
-            <Building2 size={20} />
-            <div>
-              <label>Clinic</label>
-              <p>{clinicName}</p>
-            </div>
-          </div>
-
-          <div className="appointment-detail-item">
             <CalendarDays size={20} />
             <div>
               <label>Appointment Date</label>
@@ -179,7 +167,7 @@ function AppointmentDetails() {
             <Clock size={20} />
             <div>
               <label>Appointment Time</label>
-              <p>{formatTime(appointment.time)}</p>
+              <p>{formatTime(appointment.date)}</p>
             </div>
           </div>
 

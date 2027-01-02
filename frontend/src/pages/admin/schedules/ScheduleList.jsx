@@ -30,7 +30,7 @@ function ScheduleList() {
       setLoading(true);
       setError("");
 
-      const response = await api.get("/schedules");
+      const response = await api.get("/doctor-schedules");
       const data = response.data?.data || response.data || [];
 
       setSchedules(
@@ -49,12 +49,13 @@ function ScheduleList() {
 
   const filteredSchedules = schedules.filter((schedule) => {
     const doctorName =
-      schedule.doctorId?.name ||
+      schedule.doctorid?.name ||
       schedule.doctor?.name ||
       schedule.doctorName ||
       "";
 
     const clinicName =
+      schedule.doctorid?.clinicid?.clinicname ||
       schedule.clinicId?.name ||
       schedule.clinic?.name ||
       "";
@@ -76,7 +77,7 @@ function ScheduleList() {
 
       const id = selectedSchedule._id || selectedSchedule.id;
 
-      await api.delete(`/schedules/${id}`);
+      await api.delete(`/doctor-schedules/${id}`);
 
       setSelectedSchedule(null);
       await fetchSchedules();
@@ -151,14 +152,15 @@ function ScheduleList() {
                   <tr key={scheduleId}>
 
                     <td>
-                      {schedule.doctorId?.name ||
+                      {schedule.doctorid?.name ||
                         schedule.doctor?.name ||
                         schedule.doctorName ||
                         "Not available"}
                     </td>
 
                     <td>
-                      {schedule.clinicId?.name ||
+                      {schedule.doctorid?.clinicid?.clinicname ||
+                        schedule.clinicId?.name ||
                         schedule.clinic?.name ||
                         "—"}
                     </td>
@@ -171,18 +173,18 @@ function ScheduleList() {
                     </td>
 
                     <td>
-                      {schedule.startTime
-                        ? formatTime(schedule.startTime)
+                      {schedule.starttime
+                        ? formatTime(schedule.starttime)
                         : "—"}
                     </td>
 
                     <td>
-                      {schedule.endTime
-                        ? formatTime(schedule.endTime)
+                      {schedule.endtime
+                        ? formatTime(schedule.endtime)
                         : "—"}
                     </td>
 
-                    <td>{schedule.maxPatients ?? "—"}</td>
+                    <td>{schedule.maxpatients ?? "—"}</td>
 
                     <td>
                       <StatusBadge

@@ -42,12 +42,14 @@ function TokenList() {
 
   const filteredTokens = tokens.filter((token) => {
     const patientName =
+      token.appointmentid?.patientid?.name ||
       token.patientId?.name ||
       token.patient?.name ||
       token.patientName ||
       "";
 
     const doctorName =
+      token.doctorid?.name ||
       token.doctorId?.name ||
       token.doctor?.name ||
       token.doctorName ||
@@ -122,7 +124,6 @@ function TokenList() {
           <option value="all">All Statuses</option>
           <option value="waiting">Waiting</option>
           <option value="called">Called</option>
-          <option value="in-progress">In Progress</option>
           <option value="completed">Completed</option>
           <option value="skipped">Skipped</option>
         </select>
@@ -144,7 +145,6 @@ function TokenList() {
               <th>Token No.</th>
               <th>Patient</th>
               <th>Doctor</th>
-              <th>Clinic</th>
               <th>Date</th>
               <th>Time</th>
               <th>Status</th>
@@ -157,24 +157,20 @@ function TokenList() {
                 const id = token._id || token.id;
 
                 const patientName =
+                  token.appointmentid?.patientid?.name ||
                   token.patientId?.name ||
                   token.patient?.name ||
                   token.patientName ||
                   "—";
 
                 const doctorName =
+                  token.doctorid?.name ||
                   token.doctorId?.name ||
                   token.doctor?.name ||
                   token.doctorName ||
                   "—";
 
-                const clinicName =
-                  token.clinicId?.name ||
-                  token.clinic?.name ||
-                  token.clinicName ||
-                  "—";
-
-                const tokenDate = token.date || token.createdAt;
+                const tokenDate = token.date;
 
                 return (
                   <tr key={id}>
@@ -186,15 +182,13 @@ function TokenList() {
 
                     <td>{patientName}</td>
                     <td>{doctorName}</td>
-                    <td>{clinicName}</td>
-
                     <td>
                       {tokenDate ? formatDate(tokenDate) : "—"}
                     </td>
 
                     <td>
-                      {token.createdAt
-                        ? formatTime(token.createdAt)
+                      {tokenDate
+                        ? formatTime(tokenDate)
                         : "—"}
                     </td>
 
@@ -206,7 +200,7 @@ function TokenList() {
               })
             ) : (
               <tr>
-                <td colSpan="7" className="empty-table">
+                <td colSpan="6" className="empty-table">
                   No tokens found.
                 </td>
               </tr>

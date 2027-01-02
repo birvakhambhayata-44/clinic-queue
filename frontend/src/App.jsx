@@ -24,27 +24,26 @@ import Register from "./pages/auth/Register";
 import ForgotPassword from "./pages/auth/ForgotPassword";
 import ResetPassword from "./pages/auth/ResetPassword";
 import ChangePassword from "./pages/auth/ChangePassword";
+import Home from "./pages/Home";
 
 // Admin Pages
 import AdminDashboard from "./pages/admin/dashboard/Dashboard";
 
 import DoctorList from "./pages/admin/doctors/DoctorList";
-import AddDoctor from "./pages/admin/doctors/AddDoctor";
+import AddDoctor from "./pages/admin/doctors/AddDoctorPage";
 import EditDoctor from "./pages/admin/doctors/EditDoctor";
 import DoctorDetails from "./pages/admin/doctors/DoctorDetails";
 
-import ClinicList from "./pages/admin/clinics/ClinicList";
-import AddClinic from "./pages/admin/clinics/AddClinic";
-import EditClinic from "./pages/admin/clinics/EditClinic";
-import ClinicDetails from "./pages/admin/clinics/ClinicDetails";
 
 import ScheduleList from "./pages/admin/schedules/ScheduleList";
 import AddSchedule from "./pages/admin/schedules/AddSchedule";
 import EditSchedule from "./pages/admin/schedules/EditSchedule";
+import ScheduleDetails from "./pages/admin/schedules/ScheduleDetails";
 
 import ReceptionistList from "./pages/admin/receptionists/ReceptionistList";
 import AddReceptionist from "./pages/admin/receptionists/AddReceptionist";
 import EditReceptionist from "./pages/admin/receptionists/EditReceptionist";
+import ReceptionistDetails from "./pages/admin/receptionists/ReceptionistDetails";
 
 import AdminPatientList from "./pages/admin/patients/PatientList";
 import AdminPatientDetails from "./pages/admin/patients/PatientDetails";
@@ -154,17 +153,14 @@ function App() {
             <Route path="doctors/edit/:id" element={<EditDoctor />} />
             <Route path="doctors/:id" element={<DoctorDetails />} />
 
-            <Route path="clinics" element={<ClinicList />} />
-            <Route path="clinics/add" element={<AddClinic />} />
-            <Route path="clinics/edit/:id" element={<EditClinic />} />
-            <Route path="clinics/:id" element={<ClinicDetails />} />
-
             <Route path="schedules" element={<ScheduleList />} />
             <Route path="schedules/add" element={<AddSchedule />} />
             <Route path="schedules/edit/:id" element={<EditSchedule />} />
+            <Route path="schedules/:id" element={<ScheduleDetails />} />
 
             <Route path="receptionists" element={<ReceptionistList />} />
             <Route path="receptionists/add" element={<AddReceptionist />} />
+            <Route path="receptionists/:id" element={<ReceptionistDetails />} />
             <Route
               path="receptionists/edit/:id"
               element={<EditReceptionist />}
@@ -361,7 +357,7 @@ function App() {
         </Route>
 
         {/* Default Routes */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<Home />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

@@ -56,11 +56,11 @@ function EditPatient() {
 
       setFormData({
         name: patient.name || patient.patientName || "",
-        email: patient.email || "",
+        email: patient.email || patient.userid?.email || "",
         mobile: patient.mobile || "",
         gender: patient.gender || "",
         age: patient.age ?? "",
-        bloodGroup: patient.bloodGroup || "",
+        bloodGroup: patient.bloodGroup || patient.bloodgroup || "",
         address: patient.address || "",
         dateOfBirth: patient.dateOfBirth
           ? patient.dateOfBirth.substring(0, 10)

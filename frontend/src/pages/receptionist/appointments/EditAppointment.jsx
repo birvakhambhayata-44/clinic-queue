@@ -63,13 +63,16 @@ function EditAppointment() {
 
       setFormData({
         doctorId:
+          appointment.doctorid?._id ||
+          appointment.doctorid?.id ||
+          appointment.doctorid ||
           appointment.doctorId?._id ||
           appointment.doctorId ||
           "",
         date: appointment.date
           ? appointment.date.substring(0, 10)
           : "",
-        time: appointment.time || "",
+        time: appointment.date ? new Date(appointment.date).toTimeString().slice(0, 5) : appointment.time || "",
         reason: appointment.reason || "",
       });
     } catch (err) {

@@ -18,19 +18,20 @@ const generatePatientToken = async (req, res) => {
       });
     }
 
-    if (appointment.status === "cancelled") {
+    if (["cancelled", "completed"].includes(appointment.status)) {
       return res.status(400).json({
         success: false,
-        message: "Cannot generate token for cancelled appointment.",
+        message: `Cannot generate a token for a ${appointment.status} appointment.`,
       });
     }
 
     const existingToken = await Token.findOne({ appointmentid });
 
     if (existingToken) {
-      return res.status(400).json({
-        success: false,
-        message: "Token already generated for this appointment.",
+      return res.status(200).json({
+        success: true,
+        message: "A token already exists for this appointment.",
+        alreadyExists: true,
         data: existingToken,
       });
     }
@@ -140,7 +141,7 @@ const getMyToken = async (req, res) => {
 // Get Doctor Queue
 const getDoctorQueue = async (req, res) => {
   try {
-    let doctorId = req.params.doctorid;
+    let doctorId = req.params.doctorid || req.query.doctorId || req.query.doctorid;
 
     if (req.user.role === "doctor") {
       const doctor = await Doctor.findOne({
@@ -155,13 +156,6 @@ const getDoctorQueue = async (req, res) => {
       }
 
       doctorId = doctor._id;
-    }
-
-    if (!doctorId) {
-      return res.status(400).json({
-        success: false,
-        message: "Doctor ID is required.",
-      });
     }
 
     const { date } = req.query;
@@ -180,13 +174,16 @@ const getDoctorQueue = async (req, res) => {
     const endOfDay = new Date(selectedDate);
     endOfDay.setHours(23, 59, 59, 999);
 
-    const tokens = await Token.find({
-      doctorid: doctorId,
+    const tokenFilter = {
       date: {
         $gte: startOfDay,
         $lte: endOfDay,
       },
-    })
+    };
+
+    if (doctorId) tokenFilter.doctorid = doctorId;
+
+    const tokens = await Token.find(tokenFilter)
       .populate({
         path: "appointmentid",
         populate: {

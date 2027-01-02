@@ -8,6 +8,7 @@ const {
   getReceptionistById,
   updateReceptionist,
   updateReceptionistStatus,
+  deleteReceptionist,
   getReceptionistDashboard
 } = require("../controllers/receptionistController");
 
@@ -60,6 +61,14 @@ router.put(
   protect,
   authorizeRoles("admin"),
   updateReceptionist
+);
+
+// Delete Receptionist - Admin Only
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("admin"),
+  deleteReceptionist
 );
 
 module.exports = router;

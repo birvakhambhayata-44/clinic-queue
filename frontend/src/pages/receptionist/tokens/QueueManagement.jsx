@@ -104,12 +104,13 @@ function QueueManagement() {
 
   const filteredQueue = queue.filter((token) => {
     const patientName =
+      token.appointmentid?.patientid?.name ||
       token.patientId?.name ||
       token.patientName ||
       "";
 
     const tokenNumber = String(
-      token.tokenNumber || token.number || ""
+      token.tokenNo || token.tokenNumber || token.number || ""
     );
 
     const query = search.toLowerCase();
@@ -255,25 +256,28 @@ function QueueManagement() {
 
                       <td>
                         <strong>
-                          {token.tokenNumber ||
+                          {token.tokenNo ||
+                            token.tokenNumber ||
                             token.number ||
                             "N/A"}
                         </strong>
                       </td>
 
                       <td>
-                        {token.patientId?.name ||
+                        {token.appointmentid?.patientid?.name ||
+                          token.patientId?.name ||
                           token.patientName ||
                           "N/A"}
                       </td>
 
                       <td>
-                        {token.doctorId?.name ||
+                        {token.doctorid?.name ||
+                          token.doctorId?.name ||
                           token.doctorName ||
                           "N/A"}
                       </td>
 
-                      <td>{token.time || "N/A"}</td>
+                      <td>{token.date ? new Date(token.date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "N/A"}</td>
 
                       <td>
                         <StatusBadge
@@ -294,9 +298,6 @@ function QueueManagement() {
                         >
                           <option value="waiting">Waiting</option>
                           <option value="called">Called</option>
-                          <option value="in-progress">
-                            In Progress
-                          </option>
                           <option value="completed">
                             Completed
                           </option>
