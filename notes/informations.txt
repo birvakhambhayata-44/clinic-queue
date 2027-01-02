@@ -1,0 +1,86 @@
+user controller
+user routes
+.env example
+
+----------------------------
+
+General & Family Clinics
+
+• Arogya Family Clinic / Swasthya Polyclinic / Niramaya Health Centre
+• Kshemam Family Clinic (kshemam: wellbeing) / Pehchaan Family Health
+• CarePoint Clinic / HealthFirst Clinic / CityCare Clinic
+• Shifa Clinic (shifa: healing) / Sehat Medical Centre (sehat: health)
+
+Dental Clinics
+
+• SmileCraft Dental / Smile Studio Dental / Gentle Dental Clinic
+• Danta Dental Clinic (danta: tooth) / Muskan Dental (muskan: smile)
+
+Paediatrics & Child Care
+
+• Bal Arogya Clinic (bal: child) / Bal Sakha Children's Clinic
+• Little Steps Child Clinic / Nanha Nest Paediatrics / Jhoola Children's Clinic
+
+Skin, Eye & Specialty Care
+
+• Skin & Hair: Chhavi Skin & Hair, Layerlight Dermatology, Glowmark Dermatology
+• Eye: Drigvan Eye Centre (drig: sight), Lenswell Eye Care, Noor Eye Clinic
+• Ortho & Physio: Jointwise Orthopaedics, Uthan Rehab, Reedh Spine Clinic
+• Ayurveda & Homeopathy: Dhanvantari Ayurveda Clinic, Prakriti Ayurveda, Ayush Homeopathy Clinic
+
+
+
+--------------------------------------------
+
+
+General & Family Medicine
+
+• Arogya Family Clinic (good health)
+• Swasthya Health Centre (health)
+• Care First Clinic
+• Neighbourhood Health Clinic
+• Dr. [Surname] Family Practice
+
+Pediatrics (Child Health)
+
+• Little Steps Child Clinic
+• Bal Arogya Clinic (child health)
+• Nanhe Kadam Child Care (little steps)
+• Tiny Hands Clinic
+• Growing Up Paediatric Care
+
+Dental
+
+• Smile Line Dental Clinic
+• Danta Dental Studio (tooth)
+• 32 Dental Clinic
+• The Gentle Dentist
+• Pearl Line Dental
+
+Dermatology & Aesthetics
+
+• Twacha Skin Clinic (skin)
+• Lumen Skin Clinic (light-focused aesthetics)
+• Kind Skin Clinic (sensitive care)
+
+Ophthalmology (Eye Care)
+
+• Netra Eye Care (eye)
+• Noor Eye Clinic (light)
+• Clear View Eye
+
+Women's Health & ENT
+
+• Women's & Maternity: Matruchhaya Women's Clinic, Janani Maternity, Her Health Clinic.
+• ENT: Shravan ENT Clinic, Swar ENT Centre.
+
+Physiotherapy, Ortho & Chronic Care
+
+• Physio & Rehab: Gati Physio, Back on Track, Peak Sports.
+• Diabetes & Endocrine: Sugar Check Clinic, Madhumeha Centre.
+• Mental Health & Integrative: Mindful Health, Vitality Health.
+
+AYUSH (Homeopathy & Ayurveda)
+
+• Homeopathy: Similia Homeopathy, Nature's Cure.
+• Ayurveda: Dhanvantari Ayurveda, Prakriti Ayurveda.
